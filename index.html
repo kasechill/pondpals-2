@@ -2,7 +2,6 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="google-client-id" content="">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pond Pals 2</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#e0607e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -2328,7 +2327,6 @@ function frame(now){
 /* Pond Pals 2 - Online add-on v3 (P2P via PeerJS; host of a room relays). 3 public servers + private rooms,
    Google/guest account, profile cards, chat, emotes, fishing sync, rare-catch alerts, pet+weather sync, gifts, teleport. */
 (()=>{
-const CID=((document.querySelector('meta[name="google-client-id"]')||{}).content||'').trim(); /* set in <meta name="google-client-id"> at the top of the page */
 const tr=(v,e)=>LANG==='vi'?v:e,el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.textContent=h;return e};
 const EM=['❤️','😂','🎣','😴','✨','👋','🔥','💎','👑','🐟','🌈','🎉'],Q={aim:1,cast:2,wait:3,bite:4,reel:5,catch:6},r1=v=>Math.round(v*10)/10,PID=k=>'pondpals2-'+k;
 const clnS=(v,n)=>String(v==null?'':v).replace(/[<>&"'`]/g,'').slice(0,n),hash=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)};
@@ -2339,11 +2337,26 @@ try{acct=JSON.parse(PS.getItem('pp2-acct')||'null')}catch(e){}if(acct&&acct.n)my
 
 /* ---------- UI shell ---------- */
 const sty=el('style');sty.textContent=`
-#mpC{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));top:calc(78px + env(safe-area-inset-top,0px));z-index:6;width:min(300px,64vw);display:none;flex-direction:column;gap:4px;pointer-events:none}
-#mpL{max-height:130px;overflow:auto;display:flex;flex-direction:column;gap:2px}
-.mpm{background:rgba(25,15,40,.82);color:#fff;border:2px solid #ffffff33;padding:1px 6px;font-size:calc(17px*var(--fs,1));word-break:break-word;transition:opacity .5s}
-.mpm b{color:#ffd23f}.mpm.old{opacity:0;height:0;padding:0;border:0;overflow:hidden}
-#mpC.open{pointer-events:auto}#mpC.open .mpm.old{opacity:1;height:auto;padding:1px 6px;border:2px solid #ffffff33}
+#mpC{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));top:calc(78px + env(safe-area-inset-top,0px));z-index:6;width:min(340px,82vw);display:none;flex-direction:column;gap:4px;pointer-events:none}
+#mpC.open{pointer-events:auto;background:rgba(15,8,28,.6);border:2px solid #ffffff44;padding:4px}
+#mpT{display:none;flex-wrap:wrap;align-items:center;gap:3px}
+#mpC.open #mpT{display:flex}
+#mpT .btn{padding:0 6px;font-size:calc(14px*var(--fs,1));line-height:1.5}
+#mpT .btn.on{outline:2px solid #ffd23f}#mpT .btn[hidden]{display:none}
+#mpK{margin-left:auto;font-size:calc(14px*var(--fs,1));color:#fff;opacity:.85}
+#mpL{max-height:130px;overflow-x:hidden;overflow-y:auto;display:flex;flex-direction:column;gap:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;touch-action:pan-y}
+#mpC.open #mpL{max-height:min(300px,42vh)}
+.mpm{flex:none;margin-top:2px;background:rgba(25,15,40,.82);color:#fff;border:2px solid #ffffff33;padding:1px 6px;font-size:calc(17px*var(--fs,1));word-break:break-word;transition:opacity .5s}
+.mpm b{color:#ffd23f}
+.mpt{opacity:.55;font-size:.75em;margin-right:5px;font-variant-numeric:tabular-nums}
+#mpC.nots .mpt{display:none}
+.mpm.old{opacity:0;height:0;margin:0;padding:0;border:0;overflow:hidden}
+#mpC.open .mpm.old{opacity:1;height:auto;margin-top:2px;padding:1px 6px;border:2px solid #ffffff33;overflow:visible}
+#mpN{display:none;align-self:center;padding:0 10px;font-size:calc(14px*var(--fs,1))}
+#mpC.open #mpN.show{display:block}
+#mpV{display:none;flex-wrap:wrap;gap:3px}
+.mpv{pointer-events:auto;cursor:pointer;background:rgba(25,15,40,.82);color:#fff;border:2px solid #ffffff33;padding:0 6px;font-size:calc(14px*var(--fs,1));max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpv.spk{border-color:#6dff8a;box-shadow:0 0 6px #6dff8a}.mpv.mut{opacity:.6}
 #mpC .r{display:none;gap:4px}#mpC.open .r{display:flex}
 #mpP input,#mpC input{font:inherit;min-width:0;padding:3px 8px;border:3px solid var(--line,#6d5a86);background:#fff;color:#2a1a3a;border-radius:0;user-select:text;-webkit-user-select:text}
 #mpC input{flex:1}
@@ -2366,17 +2379,34 @@ const bar=el('div');bar.id='mpE';document.body.append(bar);
 const panel=el('div');panel.id='mpP';panel.hidden=true;const card=el('div','mpc');panel.append(card);document.body.append(panel);
 const prof=el('div');prof.id='mpF';prof.hidden=true;const pcard=el('div','mpc');prof.append(pcard);document.body.append(prof);
 const nameI=el('input'),codeI=el('input'),stat=el('div'),gb=el('div');stat.id='mpS';nameI.maxLength=12;codeI.maxLength=4;codeI.style.textTransform='uppercase';if(hashRoom)codeI.value=hashRoom;
-const stop=e=>e.stopPropagation();[inp,nameI,codeI].forEach(i=>['keydown','keyup','keypress'].forEach(k=>i.addEventListener(k,stop)));
+const userI=el('input'),passI=el('input'),pass2I=el('input');passI.type=pass2I.type='password';userI.maxLength=12;passI.maxLength=pass2I.maxLength=64;userI.autocomplete='username';userI.autocapitalize='none';
+const stop=e=>e.stopPropagation();[inp,nameI,codeI,userI,passI,pass2I].forEach(i=>['keydown','keyup','keypress'].forEach(k=>i.addEventListener(k,stop)));
 const setS=m=>{stat.textContent=m||''};
 const btn=(t,f,c)=>{const b=el('button','btn'+(c?' '+c:''),t);b.onclick=f;return b};
 
 /* ---------- account (Google or guest) ---------- */
 function setAcct(a){acct=a;try{PS.setItem('pp2-acct',JSON.stringify(a))}catch(e){}myName=clnS(a.n,12)||'Cat';sig='';render()}
-function signOut(){leave();acct=null;try{PS.setItem('pp2-acct','null')}catch(e){}try{google.accounts.id.disableAutoSelect()}catch(e){}sig='';render()}
-const GSVG='<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
-function gStart(){if(!CID)return;const rs=()=>Math.random().toString(36).slice(2)+Date.now().toString(36),sx=rs(),nonce=rs();
- try{localStorage.setItem('pp2-oauth',JSON.stringify({st:sx,nonce,room:hashRoom}))}catch(e){}
- location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:CID,redirect_uri:location.origin+location.pathname,response_type:'id_token',scope:'openid profile',nonce,state:sx,prompt:'select_account'}).toString()}
+function signOut(){leave();acct=null;try{PS.setItem('pp2-acct','null')}catch(e){}sig='';render()}
+let amode='login',fails=0,lockUntil=0;
+const users=()=>{try{return JSON.parse(PS.getItem('pp2-users')||'{}')||{}}catch(e){return{}}};
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+async function hp(pass,salt,fb){
+ if(!fb&&window.crypto&&crypto.subtle){try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:100000,hash:'SHA-256'},k,256))}catch(e){}}
+ let h=salt+pass;for(let i=0;i<3000;i++)h=hash(h+salt);return 'f:'+h}
+const loginOk=u=>setAcct({id:hash('u:'+u.u.toLowerCase()),n:u.u,p:'',g:0});
+async function doReg(name,p1,p2){name=name.trim();
+ if(!/^[\p{L}\p{N}_.-]{3,12}$/u.test(name))return setS(name.length<3?tr('Tên đăng nhập ít nhất 3 ký tự.','Username needs at least 3 characters.'):tr('Tên đăng nhập 3–12 ký tự: chữ, số, _ . -','Username: 3–12 chars: letters, digits, _ . -'));
+ if(p1.length<8)return setS(tr('Mật khẩu ít nhất 8 ký tự.','Password needs at least 8 characters.'));
+ if(p1!==p2)return setS(tr('Mật khẩu nhập lại không khớp.','Passwords do not match.'));
+ const us=users(),key=name.toLowerCase();if(us[key])return setS(tr('Tên đăng nhập đã có trên máy này.','That username already exists on this device.'));
+ const s=b64(crypto.getRandomValues(new Uint8Array(16)));us[key]={u:name,s,h:await hp(p1,s),t:Date.now()};
+ try{PS.setItem('pp2-users',JSON.stringify(us))}catch(e){return setS('Storage error')}
+ passI.value=pass2I.value='';loginOk(us[key])}
+async function doLogin(name,pass){const us=users(),u=us[name.trim().toLowerCase()],now=Date.now();
+ if(now<lockUntil)return setS(tr('Sai quá nhiều lần, thử lại sau ','Too many attempts, try again in ')+Math.ceil((lockUntil-now)/1000)+'s');
+ if(!u||(await hp(pass,u.s,u.h.startsWith('f:')))!==u.h){if(++fails>=5){lockUntil=now+30000;fails=0}return setS(tr('Sai tên đăng nhập hoặc mật khẩu.','Wrong username or password.'))}
+ fails=0;passI.value='';loginOk(u)}
 const okPic=u=>typeof u==='string'&&u.length<300&&/^https:\/\/[a-z0-9.-]*googleusercontent\.com\//i.test(u);
 const myPf0=()=>({i:acct?acct.id:'',n:myName,p:acct&&acct.p||'',g:acct&&acct.g?0:1,c:S.catches|0,r:S.rare|0,b:S.boss|0,s:cnt.filter(v=>v>0).length,rb:rebirth|0,t:Math.round(S.time||0)});const myPf=()=>Object.assign(myPf0(),window.PPC?PPC.pf():{});
 function cleanPf(p){const r=cleanPf0(p);return r&&window.PPC?PPC.cleanPf(p,r):r}
@@ -2386,14 +2416,14 @@ function showProfile(id){if(window.PPC&&PPC.profile(pcard,id,id==='me'?myPf():pf
 function showProfile0(id){const p=id==='me'?myPf():pfs[id];const o=others[id];pcard.textContent='';
  if(!p){pcard.append(el('div',null,(o?o.s.n:'?')+' - '+tr('chưa có thông tin tài khoản.','no account info yet.')),btn(tr('Đóng','Close'),()=>{prof.hidden=true}));prof.hidden=false;return}
  const top=el('div','prow');if(p.p){const im=el('img','av');im.referrerPolicy='no-referrer';im.src=p.p;top.append(im)}
- const nb=el('div');nb.append(el('b',null,p.n),el('div','sm',p.g?'👤 '+tr('Khách','Guest'):'✔ Google · #'+p.i.slice(0,6)));top.append(nb);pcard.append(top);
+ const nb=el('div');nb.append(el('b',null,p.n),el('div','sm',p.g?'👤 '+tr('Khách','Guest'):'🔑 '+tr('Tài khoản','Account')+' · #'+p.i.slice(0,6)));top.append(nb);pcard.append(top);
  const h=Math.floor(p.t/3600),m=Math.floor(p.t%3600/60);
  [['🎣',tr('Số cá đã câu','Fish caught'),p.c],['💎',tr('Cá hiếm','Rare fish'),p.r],['👑','Boss',p.b],['📖',tr('Loài đã gặp','Species found'),p.s+'/'+SP.length],['🔁','Rebirth',p.rb],['⏱',tr('Thời gian chơi','Play time'),h+'h '+m+'m']].forEach(r=>{const d=el('div','prow');d.append(el('span',null,r[0]+' '+r[1]),el('b',null,''+r[2]));pcard.append(d)});
  if(id!=='me'&&o){const r=el('div','row2');r.append(btn('✈ '+tr('Tới đó','Go to'),()=>{prof.hidden=true;tpTo(id)}),btn('🎁 '+tr('Tặng','Gift'),()=>{prof.hidden=true;giftTo=id;view='gift';sig='';panel.hidden=false;render()}));pcard.append(r)}
  pcard.append(btn(tr('Đóng','Close'),()=>{prof.hidden=true}));prof.hidden=false}
 prof.addEventListener('pointerdown',e=>{if(e.target===prof)prof.hidden=true});
 const cvs=document.getElementById('c');
-function tap(cx,cy,e){if(title||!room||cut||menu)return;const r=cvs.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return;
+function tap(cx,cy,e){if(title||!room||cut||menu)return;if(e&&e.target&&e.target.closest&&e.target.closest('#mpC,#mpV'))return;const r=cvs.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return;
  const gx=(cx-r.left)/r.width*W+CX,gy=(cy-r.top)/r.height*H+CY;let hit=null;
  for(const k in others){const o=others[k];if(o.s.mp===curMap&&Math.abs(gx-o.x)<8&&gy>o.y-22&&gy<o.y+4)hit=k}
  if(hit){e.stopImmediatePropagation();showProfile(hit)}}
@@ -2401,16 +2431,115 @@ function tap(cx,cy,e){if(title||!room||cut||menu)return;const r=cvs.getBoundingC
 window.addEventListener('touchstart',e=>{const t=e.touches[0];if(t)tap(t.clientX,t.clientY,e)},{capture:true,passive:true});
 
 /* ---------- chat / emote / alerts ---------- */
-function setChat(on){openChat=on&&!!room;chat.classList.toggle('open',openChat);if(openChat)inp.focus();else inp.blur()}
-function addMsg(n,m,col,id){const d=el('div','mpm'),b=el('b',null,n+': ');if(col)b.style.color=col;d.append(b,document.createTextNode(m));if(window.PPC&&id)PPC.msg(d,b,id);d.dataset.t=Date.now();logEl.append(d);while(logEl.children.length>40)logEl.firstChild.remove();logEl.scrollTop=1e9}
+/* ---------- chat v2 (Roblox-style): scrollable history, timestamps, auto-trim at 99, voice chat ---------- */
+const CS=(()=>{let o={};try{o=JSON.parse(PS.getItem('pp2-chat')||'{}')||{}}catch(e){}return{ts:o.ts===0?0:1,trim:o.trim===0?0:1}})();
+const saveCS=()=>{try{PS.setItem('pp2-chat',JSON.stringify(CS))}catch(e){}};
+const MAXM=99,TRIM=20,HARD=400,SYS=['📢','🎣','🎁'];
+const NC=['#fd2943','#01a2ff','#02b857','#c57bdb','#ff9f1c','#f55fa8','#7cd4f5','#c8e65a'];
+const nameCol=n=>NC[parseInt(hash(String(n)),36)%NC.length];
+const pad2=v=>String(v).padStart(2,'0'),fmtT=t=>{const D=new Date(t);return pad2(D.getHours())+':'+pad2(D.getMinutes())};
+let unread=0;
+const mb=(t,f)=>{const b=el('button','btn',t);b.onclick=f;return b};
+const tb=el('div');tb.id='mpT';const cntEl=el('span',null,'0/'+MAXM);cntEl.id='mpK';
+const bTs=mb('',()=>{CS.ts=CS.ts?0:1;saveCS();applyCS()}),bTrim=mb('',()=>{CS.trim=CS.trim?0:1;saveCS();applyCS();trimLog();updCount()}),
+ bClr=mb('🗑',()=>{logEl.textContent='';unread=0;updCount();updBadge()}),bVc=mb('',()=>vOn?voiceLeave():voiceStart()),bMu=mb('',()=>toggleMute()),bDf=mb('',()=>toggleDeaf());
+tb.append(bTs,bTrim,bClr,bVc,bMu,bDf,cntEl);
+const nb=mb('',()=>{logEl.scrollTop=1e9});nb.id='mpN';
+const mpV=el('div');mpV.id='mpV';
+chat.prepend(tb);logEl.after(nb,mpV);
+inp.placeholder=tr('Chạm để chat · nhấn / hoặc Enter','Tap to chat · press / or Enter');
+const atBottom=()=>logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<28;
+function applyCS(){chat.classList.toggle('nots',!CS.ts);
+ bTs.textContent='🕒 '+tr('Giờ','Time')+' '+(CS.ts?'ON':'OFF');bTs.classList.toggle('on',!!CS.ts);bTs.title=tr('Hiện giờ nhắn','Show message time');
+ bTrim.textContent='♻ '+tr('Tự xoá','Auto-del')+' '+(CS.trim?'ON':'OFF');bTrim.classList.toggle('on',!!CS.trim);
+ bTrim.title=tr('Khi đủ ','When it reaches ')+MAXM+tr(' tin sẽ xoá ',' messages, delete the oldest ')+TRIM+tr(' tin cũ nhất',' ');
+ bClr.title=tr('Xoá hết tin nhắn','Clear chat');updCount()}
+function updCount(){const k=logEl.children.length;cntEl.textContent=k+'/'+MAXM;cntEl.style.color=k>=MAXM&&!CS.trim?'#ff6b81':''}
+function updBadge(){nb.classList.toggle('show',openChat&&!atBottom());nb.textContent='⬇ '+(unread?unread+' '+tr('tin mới','new'):tr('Mới nhất','Latest'))}
+logEl.addEventListener('scroll',()=>{if(atBottom())unread=0;updBadge()});
+function trimLog(){const k=logEl.children.length;
+ if(CS.trim&&k>=MAXM){let n=Math.min(TRIM,k);while(n--)logEl.firstChild.remove()}
+ else while(logEl.children.length>HARD)logEl.firstChild.remove()}
+function setChat(on){openChat=on&&!!room;chat.classList.toggle('open',openChat);if(openChat){inp.focus();logEl.scrollTop=1e9}else{inp.blur();unread=0}updBadge()}
+function addMsg(n,m,col,id){const stick=atBottom(),now=Date.now();
+ const d=el('div','mpm'),b=el('b',null,n+': '),ts=el('span','mpt',fmtT(now));ts.title=new Date(now).toLocaleString();
+ b.style.color=col||(SYS.includes(n)?'#ffd23f':nameCol(n));
+ d.append(b,document.createTextNode(m));if(window.PPC&&id)PPC.msg(d,b,id);d.prepend(ts);
+ d.dataset.t=now;logEl.append(d);trimLog();
+ if(stick||!openChat)logEl.scrollTop=1e9;else unread++;
+ updCount();updBadge()}
+
+/* ---------- voice chat: WebRTC calls (PeerJS) between everyone who joined voice; presence rides the chat relay ---------- */
+let vOn=false,vMute=false,vDeaf=false,vStream=null,vAC=null,vLoc=null,vLocSpk=false,wantVoice=false;
+const vPeers={},vChips={},vBuf=new Uint8Array(128);
+const myId=()=>peer&&peer.id||'';
+const inRoom=r=>!!(r&&(others[r]||conns[r]||(hostConn&&r===hostConn.peer)));
+const actx=()=>{if(!vAC){const C=window.AudioContext||window.webkitAudioContext;if(C)try{vAC=new C()}catch(e){}}if(vAC&&vAC.state==='suspended')vAC.resume().catch(()=>{});return vAC};
+const mkAna=s=>{const ac=actx();if(!ac)return null;try{const src=ac.createMediaStreamSource(s),an=ac.createAnalyser();an.fftSize=256;src.connect(an);return{an,src}}catch(e){return null}};
+const lvl=a=>{if(!a)return 0;a.an.getByteFrequencyData(vBuf);let s=0;for(let i=0;i<vBuf.length;i++)s+=vBuf[i];return s/vBuf.length};
+function sendVoice(){if(!room)return;const o={t:'v',on:vOn?1:0};if(host)bcast({...o,id:'host',n:myName},null);else if(hostConn&&hostConn.open)hostConn.send({...o,n:myName})}
+function voiceSeen(id,n,o){const r=id==='host'?(hostConn?hostConn.peer:''):id;if(!r||r===myId()||!inRoom(r))return;
+ const isNew=!vPeers[r],v=vPeers[r]||(vPeers[r]={n,on:0,seen:0,call:null,aud:null,ana:null,src:null,spk:0,mute:0});
+ v.n=n;v.seen=performance.now();
+ if(!o.on){voiceDrop(r);renderVoice();return}
+ v.on=1;if(vOn){if(isNew)sendVoice();voiceCall(r)}renderVoice()}
+function voiceCall(r){const v=vPeers[r];if(!v||!vOn||!vStream||!peer||v.call||!(myId()<r))return;
+ try{voiceAttach(r,peer.call(r,vStream))}catch(e){}}
+function voiceAttach(r,c){const v=vPeers[r];if(!v||!c){try{c&&c.close()}catch(e){}return}
+ if(v.call&&v.call!==c){const o=v.call;v.call=null;try{o.close()}catch(e){}}
+ v.call=c;const gone=()=>{if(v.call===c){v.call=null;voiceStopAud(v);renderVoice()}};
+ c.on('stream',s=>{if(v.call===c)voicePlay(r,s)});c.on('close',gone);c.on('error',gone)}
+function voicePlay(r,s){const v=vPeers[r];if(!v)return;voiceStopAud(v);
+ const a=new Audio();a.srcObject=s;a.autoplay=true;a.muted=vDeaf||!!v.mute;v.aud=a;a.play().catch(()=>{});
+ const m=mkAna(s);if(m){v.ana=m;v.src=m.src}}
+function voiceStopAud(v){if(v.aud){try{v.aud.pause()}catch(e){}v.aud.srcObject=null;v.aud=null}
+ if(v.src){try{v.src.disconnect()}catch(e){}}v.src=null;v.ana=null;v.spk=0}
+function voiceDrop(r){const v=vPeers[r];if(!v)return;v.on=0;if(v.call){const c=v.call;v.call=null;try{c.close()}catch(e){}}voiceStopAud(v)}
+function hookPeer(p){p.on('call',c=>{const r=c.peer;if(!vOn||!vStream||!inRoom(r)){try{c.close()}catch(e){}return}
+ const v=vPeers[r]||(vPeers[r]={n:others[r]?others[r].s.n:'?',on:1,seen:0,call:null,aud:null,ana:null,src:null,spk:0,mute:0});
+ v.on=1;v.seen=performance.now();c.answer(vStream);voiceAttach(r,c);renderVoice()})}
+const mkPeer=(...a)=>{const p=new Peer(...a);hookPeer(p);return p};
+async function voiceStart(){if(vOn||!room||!peer)return;
+ if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast(tr('Trình duyệt không cho dùng micro (cần HTTPS).','This browser cannot use the mic (needs HTTPS).'));wantVoice=false;return}
+ let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
+ catch(e){toast(tr('Không mở được micro - hãy cho phép quyền micro.','Could not open the mic - please allow microphone access.'));wantVoice=false;updVoiceUI();return}
+ if(!room||vOn){s.getTracks().forEach(t=>t.stop());return}
+ vStream=s;vOn=true;wantVoice=true;vMute=false;vDeaf=false;actx();vLoc=mkAna(s);
+ sendVoice();updVoiceUI();toast('🎙 '+tr('Đã bật voice chat','Voice chat on'))}
+function voiceStop(){vOn=false;for(const r in vPeers){voiceDrop(r);delete vPeers[r]}
+ if(vStream){vStream.getTracks().forEach(t=>t.stop());vStream=null}
+ if(vLoc){try{vLoc.src.disconnect()}catch(e){}vLoc=null}vLocSpk=false;updVoiceUI()}
+function voiceLeave(){wantVoice=false;if(vOn){vOn=false;sendVoice()}voiceStop()}
+function toggleMute(){if(!vOn)return;vMute=!vMute;if(vStream)vStream.getAudioTracks().forEach(t=>t.enabled=!vMute);updVoiceUI()}
+function toggleDeaf(){if(!vOn)return;vDeaf=!vDeaf;for(const r in vPeers){const v=vPeers[r];if(v.aud)v.aud.muted=vDeaf||!!v.mute}updVoiceUI()}
+function renderVoice(){mpV.style.display=vOn?'flex':'none';
+ if(!vOn){mpV.textContent='';for(const k in vChips)delete vChips[k];return}
+ const want=['me',...Object.keys(vPeers).filter(r=>vPeers[r].on)];
+ for(const k in vChips)if(!want.includes(k)){vChips[k].remove();delete vChips[k]}
+ want.forEach(k=>{let c=vChips[k];
+  if(!c){c=vChips[k]=el('span','mpv');c.title=tr('Chạm để tắt/bật tiếng người này','Tap to mute / unmute this player');
+   c.onclick=()=>{if(k==='me')toggleMute();else{const v=vPeers[k];if(v){v.mute=!v.mute;if(v.aud)v.aud.muted=vDeaf||v.mute;renderVoice()}}};mpV.append(c)}
+  const v=k==='me'?null:vPeers[k],mut=k==='me'?vMute:!!v.mute,spk=k==='me'?(vLocSpk&&!vMute):(!!v.spk&&!v.mute&&!vDeaf),
+   txt=(mut?'🔇 ':spk?'🔊 ':'🎙 ')+(k==='me'?myName:v.n);
+  if(c.textContent!==txt)c.textContent=txt;const cl='mpv'+(spk?' spk':'')+(mut?' mut':'');if(c.className!==cl)c.className=cl})}
+function updVoiceUI(){bVc.textContent=vOn?'🎙 Voice ON':'🎙 Voice';bVc.classList.toggle('on',vOn);bVc.title=tr('Bật/tắt voice chat','Join / leave voice chat');
+ bMu.hidden=bDf.hidden=!vOn;bMu.textContent=vMute?'🔇 '+tr('Mic tắt','Mic off'):'🎙 Mic';bDf.textContent=vDeaf?'🔇 '+tr('Loa tắt','Muted'):'🎧 '+tr('Loa','Sound');
+ bMu.classList.toggle('on',vMute);bDf.classList.toggle('on',vDeaf);renderVoice()}
+setInterval(()=>{if(!vOn)return;let ch=0;const ls=lvl(vLoc)>14;if(ls!==vLocSpk){vLocSpk=ls;ch=1}
+ for(const r in vPeers){const v=vPeers[r],s=lvl(v.ana)>14;if(s!==v.spk){v.spk=s;ch=1}}if(ch)renderVoice()},150);
+setInterval(()=>{if(!room||!vOn)return;sendVoice();const now=performance.now();
+ for(const r in vPeers){const v=vPeers[r],here=inRoom(r);if(!here||now-v.seen>15000){voiceDrop(r);if(!here)delete vPeers[r];continue}if(v.on&&!v.call)voiceCall(r)}renderVoice()},4000);
+applyCS();updVoiceUI();
 function bubbleFor(id,b){b.t=performance.now();const o=id==='me'?me_:others[id];if(o)o.say=b}
 function bcast(msg,except){for(const k in conns)if(k!==except&&conns[k].open)conns[k].send(msg)}
 function clean(d){const o={t:d.t};
  if(d.t==='c'){o.m=String(d.m||'').slice(0,80);if(!o.m)return null}
  else if(d.t==='e'){o.i=d.i|0;if(o.i<0||o.i>=EM.length)return null}
  else if(d.t==='a'){o.i=d.i|0;const s=SP[o.i];if(!s||(s.t<3&&!s.boss))return null}
+ else if(d.t==='v'){o.on=d.on?1:0}
  else return null;return o}
 function show(id,n,o){
+ if(o.t==='v'){voiceSeen(id,n,o);return}
  if(o.t==='c'){addMsg(n,o.m,undefined,id);bubbleFor(id,{m:o.m})}
  else if(o.t==='e')bubbleFor(id,{e:o.i})
  else{const s=SP[o.i];addMsg('🎣',n+tr(' câu được ',' caught ')+L(s.n)+' ('+L(RAR[s.t])+')!',RC[s.t]);if(s.t>=4)toast('🎣 '+n+': '+L(s.n)+'!')}}
@@ -2424,7 +2553,7 @@ sendB.onclick=()=>{sendChat();inp.focus()};
 btnChat.onclick=()=>setChat(!openChat);
 EM.forEach((e,i)=>{const b=btn(e,()=>emit({t:'e',i}));b.dataset.i=i;bar.append(b)});
 btnEm.onclick=()=>bar.classList.toggle('on');
-addEventListener('keydown',e=>{if(e.code==='Enter'&&room&&!title&&!menu&&!openChat&&e.target.tagName!=='INPUT'){e.preventDefault();setChat(true)}});
+addEventListener('keydown',e=>{if((e.code==='Enter'||e.key==='/')&&room&&!title&&!menu&&!openChat&&e.target.tagName!=='INPUT'){e.preventDefault();setChat(true)}});
 try{const _fc=finishCatch;finishCatch=function(){const i=fi,r=_fc.apply(this,arguments);try{const s=SP[i];if(room&&s&&(s.t>=3||s.boss))emit({t:'a',i})}catch(e){}return r}}catch(e){}
 
 /* ---------- gifts + teleport ---------- */
@@ -2464,10 +2593,10 @@ function setO(id,s){if(!s||!isFinite(s.x)||!isFinite(s.y))return;const C=(v,a,b)
  const o=others[id]||(others[id]={id,x:t.x,y:t.y,bx:t.bx||0,by:t.by||0,qx:t.qx!==undefined?t.qx:t.x,qy:t.qy!==undefined?t.qy:t.y,wk:0,hb:0});o.s=t}
 function begin(label,o){room=label;isPub=!!o.pub;pubN=o.n||0;cap=o.cap||6;pubTry=0;hr=null;firstW=true;view='room';panel.hidden=true;sig='';setS('');
  addMsg('📢',(isPub?'Server '+pubN:tr('Phòng ','Room ')+label)+tr(' - Enter hoặc 💬 để chat, 😊 emote, chạm vào người chơi để xem tài khoản',' - Enter/💬 chat, 😊 emotes, tap a player to see their account'));
- toast(tr('Đã vào ','Joined ')+(isPub?'Server '+pubN:label));sendPf();if(window.PPC)PPC.sendMine()}
+ toast(tr('Đã vào ','Joined ')+(isPub?'Server '+pubN:label));sendPf();if(window.PPC)PPC.sendMine();if(wantVoice)setTimeout(()=>voiceStart(),300)}
 function leave(keep){if(peer){try{peer.destroy()}catch(e){}}peer=null;host=false;hostConn=null;room='';giftTo=null;sig='';view='lobby';
  for(const k in conns)delete conns[k];for(const k in others)delete others[k];for(const k in pfs)delete pfs[k];if(window.PPC)PPC.clear();
- bar.classList.remove('on');setChat(false);if(!keep)logEl.textContent=''}
+ bar.classList.remove('on');voiceStop();if(!keep)wantVoice=false;setChat(false);if(!keep){logEl.textContent='';unread=0;updCount();updBadge()}}
 const netErr=()=>setS(tr('Không tải được PeerJS. Kiểm tra mạng.','Could not load PeerJS. Check your connection.'));
 function hostOnConn(c){
  if(Object.keys(conns).length>=cap-1){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>{try{c.close()}catch(e){}},400)});return}
@@ -2481,11 +2610,11 @@ function hostOnConn(c){
   else{const o=clean(d);if(o){show(c.peer,nm,o);bcast({...o,id:c.peer,n:nm},c.peer)}}});
  c.on('close',()=>{delete conns[c.peer];delete others[c.peer];delete pfs[c.peer]});c.on('error',()=>{})}
 function joinPublic(n,hop){const h=hop|0;leave(true);setS(tr('Đang vào Server ','Joining Server ')+n+'…');
- loadPeer().then(()=>{const p=peer=new Peer(PID('pub'+n));
+ loadPeer().then(()=>{const p=peer=mkPeer(PID('pub'+n));
   p.on('open',()=>{if(peer===p){host=true;begin('S'+n,{pub:1,n,cap:10})}});
   p.on('error',e=>{if(peer!==p)return;if(e.type==='unavailable-id'){try{p.destroy()}catch(_){}peer=null;guestTo(PID('pub'+n),{pub:1,n,hop:h})}else setS(tr('Lỗi mạng: ','Network error: ')+e.type)});
   p.on('connection',c=>{if(peer===p)hostOnConn(c)})},netErr)}
-function guestTo(id,o){const p=peer=new Peer();let ok=0;
+function guestTo(id,o){const p=peer=mkPeer();let ok=0;
  p.on('open',()=>{if(peer!==p)return;const c=p.connect(id,{serialization:'json',reliable:true});
   c.on('open',()=>{ok=1;hostConn=c;begin(o.pub?'S'+o.n:o.code,o)});
   c.on('data',d=>{if(!d)return;
@@ -2503,7 +2632,7 @@ function guestTo(id,o){const p=peer=new Peer();let ok=0;
   if(e.type==='peer-unavailable'&&o.pub&&++pubTry<4)setTimeout(()=>joinPublic(o.n,o.hop),400+Math.random()*800);
   else setS(e.type==='peer-unavailable'?tr('Không có phòng với mã này.','No room with that code.'):tr('Lỗi mạng: ','Network error: ')+e.type)})}
 function hostPrivate(){leave();setS(tr('Đang tạo phòng...','Creating room...'));
- loadPeer().then(()=>{const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join(),p=peer=new Peer(PID('r'+code));
+ loadPeer().then(()=>{const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join(),p=peer=mkPeer(PID('r'+code));
   p.on('open',()=>{if(peer===p){host=true;begin(code,{cap:6})}});
   p.on('error',e=>{if(peer!==p)return;if(e.type==='unavailable-id')hostPrivate();else setS(tr('Lỗi mạng: ','Network error: ')+e.type)});
   p.on('connection',c=>{if(peer===p)hostOnConn(c)})},netErr)}
@@ -2518,10 +2647,14 @@ setInterval(sendPf,20000);addEventListener('pagehide',()=>{try{peer&&peer.destro
 
 /* ---------- lobby panel ---------- */
 function render(){card.textContent='';const add=(...a)=>card.append(...a);add(el('b',null,'🌐 '+tr('Nhiều người chơi','Multiplayer')));
- if(!acct){add(el('div',null,tr('Đăng nhập để chơi online:','Sign in to play online:')));
-  {const gbt=el('button','btn');gbt.innerHTML=GSVG+' '+tr('Đăng nhập bằng Google','Sign in with Google');gbt.style.cssText='background:#fff;color:#3c4043;display:flex;align-items:center;justify-content:center;gap:8px';gbt.onclick=gStart;gbt.disabled=!CID;add(gbt);if(!CID)add(el('div','sm',tr('Chưa cấu hình Google Client ID (xem hướng dẫn).','Google Client ID is not set up (see the guide).')))}
+ if(!acct){const reg=amode==='reg',tb=el('div','tabs');
+  [['login',tr('Đăng nhập','Sign in')],['reg',tr('Tạo tài khoản','Create account')]].forEach(([k,t])=>{const b=btn(t,()=>{amode=k;setS('');render()});if(amode===k)b.classList.add('on');tb.append(b)});add(tb);
+  userI.placeholder=tr('Tên đăng nhập (3–12 ký tự)','Username (3–12 chars)');passI.placeholder=tr('Mật khẩu (ít nhất 8 ký tự)','Password (min 8 chars)');pass2I.placeholder=tr('Nhập lại mật khẩu','Repeat password');passI.autocomplete=reg?'new-password':'current-password';
+  const pr=el('div','row2'),eye=btn('👁',()=>{passI.type=pass2I.type=passI.type==='password'?'text':'password'});eye.style.flex='none';pr.append(passI,eye);
+  add(userI,pr);if(reg)add(pass2I);
+  add(btn(reg?tr('Tạo tài khoản','Create account'):tr('Đăng nhập','Sign in'),()=>reg?doReg(userI.value,passI.value,pass2I.value):doLogin(userI.value,passI.value),'pri'),stat,el('div','sm',tr('Tài khoản lưu trên máy này, không có chức năng quên mật khẩu.','Accounts are stored on this device; there is no password recovery.')));
   nameI.placeholder=tr('Tên khách','Guest name');if(!nameI.value)nameI.value=tr('Mèo','Cat')+(10+Math.random()*89|0);
-  add(nameI,btn(tr('Chơi với tên khách','Continue as guest'),()=>setAcct({id:'g'+hash(''+Math.random()+Date.now()),n:clnS(nameI.value.trim()||'Cat',12),p:'',g:1}),'pri'),stat,btn(tr('Đóng','Close'),()=>{panel.hidden=true}));return}
+  add(el('h4',null,tr('Hoặc chơi nhanh','Or play quickly')),nameI,btn(tr('Chơi với tên khách','Continue as guest'),()=>setAcct({id:'g'+hash(''+Math.random()+Date.now()),n:clnS(nameI.value.trim()||'Cat',12),p:'',g:1})),btn(tr('Đóng','Close'),()=>{panel.hidden=true}));return}
  const ab=el('div','prow');if(window.PPC)ab.append(PPC.avatar('me',44));else if(acct.p&&okPic(acct.p)){const im=el('img','av');im.referrerPolicy='no-referrer';im.src=acct.p;ab.append(im)}
  const nb=el('span',null,myName+(acct.g?' ('+tr('khách','guest')+')':' ✔'));ab.append(nb,btn('👤',()=>showProfile('me')),btn('🎨',()=>window.PPC&&PPC.open()),btn(tr('Đổi','Switch'),signOut));add(ab);
  if(view==='gift'&&others[giftTo]){const o=others[giftTo];
@@ -2592,15 +2725,6 @@ window.ppDraw=function(front){
  vis.forEach(o=>tag(Math.round(o.x-CX),Math.round(o.y-CY),o.s.n,o.say,now,pfs[o.id]));
  tag(Math.round(P.x-CX),Math.round(P.y-CY),myName,me_.say,now,window.PPC?PPC.self():undefined)};
 window.PPO={el,tr,btn,bcast,pfs,others,setS,clnS,EM,myPf,sendPf,tpTo,acct:()=>acct,myName:()=>myName,host:()=>host,hostConn:()=>hostConn,gift:id=>{prof.hidden=true;giftTo=id;view='gift';sig='';panel.hidden=false;render()},closeProf:()=>{prof.hidden=true}};
-(()=>{if(!/id_token=/.test(location.hash))return;const sp=new URLSearchParams(location.hash.slice(1));let p=null;try{p=JSON.parse(localStorage.getItem('pp2-oauth')||'null')}catch(e){}
- try{history.replaceState(null,'',location.pathname+location.search+(p&&p.room?'#room='+p.room:''))}catch(e){}
- const fail=()=>setTimeout(()=>{openPanel();setS(tr('Đăng nhập Google thất bại.','Google sign-in failed.'))},400),tok=sp.get('id_token')||'';
- if(!p||sp.get('state')!==p.st||tok.split('.').length!==3)return fail();
- let j;try{j=JSON.parse(decodeURIComponent(escape(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){return fail()}
- if(!CID||j.aud!==CID||j.nonce!==p.nonce||!/^(https:\/\/)?accounts\.google\.com$/.test(j.iss||'')||j.exp*1000<Date.now())return fail();
- fetch('https://oauth2.googleapis.com/tokeninfo?id_token='+encodeURIComponent(tok)).then(r=>{if(r.status===400)throw 0},()=>{}).then(()=>{
-  try{localStorage.removeItem('pp2-oauth')}catch(e){}setAcct({id:hash('g:'+j.sub),n:clnS(j.given_name||j.name||'Player',12),p:j.picture||'',g:0});if(p.room){hashRoom=p.room;codeI.value=p.room}
-  setTimeout(()=>{openPanel();toast(tr('Đã đăng nhập Google!','Signed in with Google!'))},400)},fail)})();
 if(hashRoom)setTimeout(()=>{if(title&&panel.hidden)openPanel()},600);
 })();
 </script>
@@ -2687,7 +2811,7 @@ function profile(pc,id,p,o){if(!p)return false;pc.textContent='';const me=id==='
  const bi=me?s.bi:(!hide[id]&&im.bi);const ban=el('div','ppban');ban.style.background=bi?'url("'+bi+'")':'linear-gradient(135deg,'+FR[p.fr|0][0]+',#2a1a3a)';pc.append(ban);
  const top=el('div','prow'),av=avatar(id,64);av.style.marginTop='-34px';const nb=el('div');nb.style.marginTop='-8px';
  const n1=el('b',null,p.n);n1.style.fontSize='1.15em';nstyle(n1,p.ns);if(p.ns)n1.style.textShadow='0 0 3px #2a1a3a';nb.append(n1);if(p.tt)nb.append(el('br'),chip(p.tt));
- nb.append(el('div','sm',p.g?'👤 '+tr('Khách','Guest'):'✔ Google · #'+p.i.slice(0,6)));top.append(av,nb);pc.append(top);
+ nb.append(el('div','sm',p.g?'👤 '+tr('Khách','Guest'):'🔑 '+tr('Tài khoản','Account')+' · #'+p.i.slice(0,6)));top.append(av,nb);pc.append(top);
  if(p.bio)pc.append(el('div',null,'“'+p.bio+'”'));
  const h=Math.floor(p.t/3600),m=Math.floor(p.t%3600/60),rows=[['🎣',tr('Số cá đã câu','Fish caught'),p.c],['💎',tr('Cá hiếm','Rare fish'),p.r],['👑','Boss',p.b],['📖',tr('Loài đã gặp','Species found'),p.s+'/'+SP.length],['🔁','Rebirth',p.rb],['⏱',tr('Thời gian chơi','Play time'),h+'h '+m+'m']];
  if(p.fv>=0&&SP[p.fv]){const f=el('b',null,L(SP[p.fv].n));f.style.color=rcol(Math.min(6,SP[p.fv].t));rows.push(['🏆',tr('Cá hiếm nhất','Rarest fish'),f])}
@@ -2771,5 +2895,7 @@ function fx(px,py,now,pass){const g='#ffd23f',w=Math.sin(now/180)>0?1:0;
 window.PPC={claimOwner,fx,ownerOn,pf,cleanPf,profile,tag,msg,bar,avatar,self,onImg,sendMine,sendAll,clear,open};
 })();
 </script>
+<script id="pp-version">
+(()=>{const v=document.createElement('div');v.id='ppVer';v.textContent='v91';v.style.cssText='position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99999;font:12px ui-monospace,Menlo,monospace;color:#fff;opacity:.8;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none;display:none';document.body.append(v);const m=document.getElementById('modal');setInterval(()=>{v.style.display=(title||(m&&!m.hidden))?'block':'none'},250)})();</script>
 </body>
 </html>
