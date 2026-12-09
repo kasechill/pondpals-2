@@ -1031,7 +1031,6 @@ function setBody(){
 }
 function horror(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();const g=ac.createGain();g.gain.value=.07;g.connect(ac.destination);[39,41.5,83].forEach(f=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(g);o.start()});setInterval(()=>{if(gm===66){beep(rnd(40,160),.6);if(mGain)mGain.gain.value=mVol*rnd(.1,1)}},1800)}catch(e){}}
 function applyMode(){texApply();if(gm===66)horror();SP.forEach(q=>q.n=gm===67?'67':'help me');NPCS.forEach(n=>{n.en=n.vi=[gm===67?'67':'help me']});closeMenu()}
-const DEVCODE=atob('MTMxMTIwMTQ=');
 function devBody(){
  if(!devOn)return `<span>${L('Enter the 8-digit code')}</span><input id='devcode' type='text' inputmode='numeric' pattern='[0-9]*' maxlength='8' autocomplete='off' style='font:inherit;font-size:28px;letter-spacing:4px;padding:4px 8px;width:100%;max-width:260px;border:3px solid var(--line);background:var(--card);color:var(--fg)'>${btn('devgo:0',L('Unlock'),false,'pri')}`;
  const T2=(a,on,l)=>btn(a,(on?'[x] ':'')+L(l),false,on?'pri':'');
@@ -1127,10 +1126,11 @@ function doAct(c,a){
   case 'dsb':if(devOn){devSB=!devSB;toast(devSB?'Next bite: SUPER BOSS':'Cancelled')}break;
   case 'dbait':if(devOn)baitN+=+a;break;
   case 'sqgive':{const i=+a;if(sq.st===1&&sq.n<3&&inv[i]>0&&SP[i].t>=2){inv[i]--;sq.n++;ok2();toast(SP[i].n+' '+L('given to the stranger.'));if(sq.n>=3){sq.st=2;toast(L('You received the Moon Pearl!'))}}break}
-  case 'devgo':{const v=document.getElementById('devcode');if(v&&v.value.trim()===DEVCODE){devOn=true;S.dev=1;toast(L('Developer mode on'));ok2()}else if(v&&v.value.trim()===atob('MDAwMDAwMDE=')){openOld()}else if(v&&v.value.trim()===atob('Njc2NzY3Njc=')){gm=67;applyMode()}else if(v&&v.value.trim()===atob('NjY2NjY2NjY=')){gm=66;applyMode()}else toast(L('Wrong code'));break}
+  case 'devgo':{const v=document.getElementById('devcode');if(v&&v.value.trim()===atob('MDAwMDAwMDE=')){openOld()}else if(v&&v.value.trim()===atob('Njc2NzY3Njc=')){gm=67;applyMode()}else if(v&&v.value.trim()===atob('NjY2NjY2NjY=')){gm=66;applyMode()}else toast(L('Wrong code'));break}
   case 'dcut':if(devOn){startCut(+a);if(cut)cut.prev=true;return}break;
   case 'dboss':if(devOn){if(BOSSOF[curMap]>=0){bossNext=!bossNext;toast(bossNext?L('Next bite will be a BOSS!'):L('Boss summon cancelled.'))}else toast(L('No boss on this map.'))}break;
   case 'downer':if(devOn&&window.PPC)PPC.claimOwner();break;
+  case 'padm':if(devOn&&window.PPM)PPM.adminOpen();break;
   case 'dcos':if(devOn){skinOwn.fill(true);hatOwn.fill(true);toast(L('All skins and hats unlocked!'))}break;
   case 'dpet':if(devOn){if(a==='all')PETS.forEach((_,i)=>{petOwn[i]=true;petLv[i]=5});else{petOwn[+a]=true;petLv[+a]=5;petCur=+a}}break;
   case 'dcoin':if(devOn)coins+=+a;break;
@@ -2406,7 +2406,7 @@ async function doReg(name,p1,p2){name=name.trim();
  try{PS.setItem('pp2-users',JSON.stringify(us))}catch(e){return setS('Storage error')}
  passI.value=pass2I.value='';if(window.PPM)PPM.addName(name);loginOk(us[key])}
 async function doLogin(name,pass){const us=users(),u=us[name.trim().toLowerCase()],now=Date.now();
- if(window.PPM&&PPM.reserved(name))return PPM.ownerLogin(pass);
+ if(window.PPM&&PPM.reserved(name))return PPM.ownerLogin(pass,name);
  if(now<lockUntil)return setS(tr('Sai quá nhiều lần, thử lại sau ','Too many attempts, try again in ')+Math.ceil((lockUntil-now)/1000)+'s');
  if(!u||(await hp(pass,u.s,u.h.startsWith('f:')))!==u.h){if(++fails>=5){lockUntil=now+30000;fails=0}return setS(tr('Sai tên đăng nhập hoặc mật khẩu.','Wrong username or password.'))}
  fails=0;passI.value='';loginOk(u)}
@@ -2659,7 +2659,7 @@ function render(){card.textContent='';const add=(...a)=>card.append(...a);add(el
   nameI.placeholder=tr('Tên khách','Guest name');if(!nameI.value)nameI.value=tr('Mèo','Cat')+(10+Math.random()*89|0);
   add(el('h4',null,tr('Hoặc chơi nhanh','Or play quickly')),nameI,btn(tr('Chơi với tên khách','Continue as guest'),()=>setAcct({id:'g'+hash(''+Math.random()+Date.now()),n:(window.PPM?PPM.safe(clnS(nameI.value.trim()||'Cat',12)):clnS(nameI.value.trim()||'Cat',12)),p:'',g:1})),btn(tr('Đóng','Close'),()=>{panel.hidden=true}));return}
  const ab=el('div','prow');if(window.PPC)ab.append(PPC.avatar('me',44));else if(acct.p&&okPic(acct.p)){const im=el('img','av');im.referrerPolicy='no-referrer';im.src=acct.p;ab.append(im)}
- const nb=el('span',null,myName+(acct.g?' ('+tr('khách','guest')+')':' ✔'));ab.append(nb,btn('👤',()=>showProfile('me')),btn('🎨',()=>window.PPC&&PPC.open()),...(window.PPM&&PPM.owner()?[btn('🛡',()=>PPM.list())]:[]),btn(tr('Đổi','Switch'),signOut));add(ab);
+ const nb=el('span',null,myName+(acct.g?' ('+tr('khách','guest')+')':' ✔'));ab.append(nb,btn('👤',()=>showProfile('me')),btn('🎨',()=>window.PPC&&PPC.open()),...(window.PPM&&PPM.staff()?[btn('🛡',()=>PPM.list())]:[]),btn(tr('Đổi','Switch'),signOut));add(ab);
  if(view==='gift'&&others[giftTo]){const o=others[giftTo];
   add(btn('← '+tr('Quay lại','Back'),()=>{view='room';giftTo=null;sig='';render()}),el('b',null,tr('Tặng cho ','Gift to ')+o.s.n),el('div',null,tr('Xu của bạn: ','Your coins: ')+coins));
   const cr=el('div','row2');[50,200,1000,5000].forEach(v=>{const b=btn(''+v,()=>{giveCoins(giftTo,v);sig='';render()});b.disabled=coins<v;cr.append(b)});add(cr);
@@ -2727,7 +2727,7 @@ window.ppDraw=function(front){
  vis.filter(o=>o.y>P.y).sort((a,b)=>a.y-b.y).forEach(body);
  vis.forEach(o=>tag(Math.round(o.x-CX),Math.round(o.y-CY),o.s.n,o.say,now,pfs[o.id]));
  tag(Math.round(P.x-CX),Math.round(P.y-CY),myName,me_.say,now,window.PPC?PPC.self():undefined)};
-window.PPO={hash,setAcct,leave,conns,room:()=>room,showMsg:m=>{panel.hidden=false;sig='';render();setS(m)},el,tr,btn,bcast,pfs,others,setS,clnS,EM,myPf,sendPf,tpTo,acct:()=>acct,myName:()=>myName,host:()=>host,hostConn:()=>hostConn,gift:id=>{prof.hidden=true;giftTo=id;view='gift';sig='';panel.hidden=false;render()},closeProf:()=>{prof.hidden=true}};
+window.PPO={hash,setAcct,leave,conns,myId:()=>peer&&peer.id,clearChat:()=>{logEl.textContent=''},room:()=>room,showMsg:m=>{panel.hidden=false;sig='';render();setS(m)},el,tr,btn,bcast,pfs,others,setS,clnS,EM,myPf,sendPf,tpTo,acct:()=>acct,myName:()=>myName,host:()=>host,hostConn:()=>hostConn,gift:id=>{prof.hidden=true;giftTo=id;view='gift';sig='';panel.hidden=false;render()},closeProf:()=>{prof.hidden=true}};
 if(hashRoom)setTimeout(()=>{if(title&&panel.hidden)openPanel()},600);
 })();
 </script>
@@ -2751,7 +2751,7 @@ const BS=[['#ffffff','#2a1a3a','#2a1a3a',''],['#ffe3ec','#e0568a','#7a1f45','hea
 const EMX=['🔥','💎','👑','🐟','🌈','🎉'];
 CAT.t.push(['Chủ Nhân','The Owner',7,'dev','x']);CAT.f.push(['Khung Chủ Nhân','Owner Frame',7,'dev','x']);CAT.n.push(['Chủ Nhân','Owner',7,'dev','x']);CAT.b.push(['Chủ Nhân','Owner',7,'dev','x']);
 FR.push(['#ffd23f','fh2']);NS.push(['#ffd23f',4]);BS.push(['#1b0b2e','owner','#ffe27a','owner']);
-const DEVOK=()=>(typeof devOn!=='undefined'&&devOn===true)||(typeof S!=='undefined'&&S.dev===1),hidX=c=>CAT[c].findIndex(it=>it[4]==='x');
+const DEVOK=()=>!!(window.PPM&&PPM.owner&&PPM.owner()),hidX=c=>CAT[c].findIndex(it=>it[4]==='x');
 const LBL={catch:['Câu {n} cá','Catch {n} fish'],rare:['{n} cá hiếm','{n} rare fish'],boss:['Hạ {n} boss','Defeat {n} bosses'],sp:['{n} loài cá','{n} species'],rb:['Tái sinh {n} lần','Rebirth x{n}'],quest:['{n} nhiệm vụ','{n} quests'],ach:['{n} thành tựu','{n} achievements'],streak:['Chuỗi hoàn hảo {n}','Perfect streak {n}']};
 const VAL={coin:()=>coins,catch:()=>S.catches,rare:()=>S.rare,boss:()=>S.boss,sp:()=>cnt.filter(v=>v>0).length,rb:()=>rebirth|0,quest:()=>st().qc,ach:()=>achDone.filter(Boolean).length,streak:()=>S.streakBest};
 const L2=(c,i)=>tr(CAT[c][i][0],CAT[c][i][1]);
@@ -2821,7 +2821,7 @@ function profile(pc,id,p,o){if(!p)return false;pc.textContent='';const me=id==='
  rows.forEach(r=>{const d=el('div','prow');d.append(el('span',null,r[0]+' '+r[1]),typeof r[2]==='object'?r[2]:el('b',null,''+r[2]));pc.append(d)});
  if(me)pc.append(btn('🎨 '+tr('Tuỳ chỉnh','Customize'),()=>{O.closeProf();open()}));
  else if(o){const r=el('div','row2');r.append(btn('✈ '+tr('Tới đó','Go to'),()=>{O.closeProf();O.tpTo(id)}),btn('🎁 '+tr('Tặng','Gift'),()=>O.gift(id)),btn(hide[id]?'👁':'🚫',()=>{hide[id]=!hide[id];profile(pc,id,p,o)}));pc.append(r);
-  if(O.owner&&O.owner()){const r3=el('div','row2');r3.append(btn('👢 Kick',()=>O.mod(id,'kick')),btn('⛔ Ban',()=>O.mod(id,'ban')),btn('📵 '+tr('Ban máy','Ban device'),()=>O.mod(id,'dev')));pc.append(r3)}
+  if(O.staff&&O.staff()&&!O.isOwner(p.i)){const r3=el('div','row2');r3.append(btn('👢 Kick',()=>O.mod(id,'kick')),btn('⛔ Ban',()=>O.mod(id,'ban')));if(O.role()==='o')r3.append(btn('📵 '+tr('Ban máy','Ban device'),()=>O.mod(id,'dev')));pc.append(r3)}
   if(im.pi||im.bi)pc.append(el('div','sm',tr('🚫 để ẩn ảnh của người này.','🚫 hides this player’s pictures.')))}
  pc.append(btn(tr('Đóng','Close'),O.closeProf));return true}
 
@@ -2875,7 +2875,7 @@ function render(){if(ov.hidden)return;kc.textContent='';const s=st();kc.append(e
   if(ow){const on=tab!=='e'&&s.sel[tab]===i;b=btn(tab==='e'?'✔':on?'✔':tr('Dùng','Use'),()=>equip(tab,i));b.disabled=tab==='e'||on}
   else{const ri=reqInfo(it[3]);b=btn(ri.coin?tr('Mua','Buy'):tr('Mở','Unlock'),()=>claim(tab,i));b.disabled=!ri.ok}
   row.append(b);lst.append(row)});kc.append(lst,btn(tr('Đóng','Close'),()=>{ov.hidden=true}))}
-function claimOwner(){if(!DEVOK())return toast(tr('Chỉ mở được trong chế độ dev.','Dev mode only.'));const s=st();['t','f','n','b'].forEach(c=>{s.own[c+hidX(c)]=1});s.own.x=1;save();beep(988,.1);beep(1319,.15,.1);beep(1760,.2,.2);toast('👑 '+tr('Đã nhận bộ đồ Owner!','Owner set claimed!'));render()}
+function claimOwner(){if(!DEVOK())return toast(tr('Chỉ Owner nhận được bộ đồ này.','Only the Owner can claim this set.'));const s=st();['t','f','n','b'].forEach(c=>{s.own[c+hidX(c)]=1});s.own.x=1;save();beep(988,.1);beep(1319,.15,.1);beep(1760,.2,.2);toast('👑 '+tr('Đã nhận bộ đồ Owner!','Owner set claimed!'));render()}
 function ownerTab(){const s=st();
  if(!s.own.x){kc.append(el('div',null,'👑 '+tr('Bộ đồ Owner chỉ có trong chế độ dev.','The Owner set is dev-only.')),btn('👑 '+tr('Nhận bộ đồ Owner','Claim Owner set'),claimOwner));return}
  const lst=el('div');lst.style.cssText='display:flex;flex-direction:column;gap:4px';
@@ -2905,8 +2905,8 @@ window.PPC={claimOwner,fx,ownerOn,pf,cleanPf,profile,tag,msg,bar,avatar,self,onI
    so other clients can verify them but nobody else can forge them. */
 (()=>{
 const O=window.PPO,{tr,el,btn}=O,SB=window.crypto&&crypto.subtle;
-const OWN={"pub":{"kty":"EC","crv":"P-256","x":"Hu14ZLSv4Ppt3tbx7KxjsfMDVaka5oKMjEPVdEUD_sI","y":"emMMaDxY0Gti_EDL5A6LDHiiooerQd0YiJu52e9-qNU"},"s":"5RHp/Z8R+KMWhUrru86WSw==","iv":"hYfw3V0Z1XsnoZIr","ct":"pEfr5t7p3W/3auuwjbMZ6KSBJfXXSVKgYdffL/Xy+BEEc3vvCckI/yFwTxTFpzMKmZEqF4vH+zMSUnz7ZR6G4vwdbyQR1rT5fjKRVLZjcMS8Az9BuyBEzeysNoOPK57rMTgkszI9EB5CdMHpkITKQP9v1Llv13GhVN4C+mjZNY9Rt4Z5mO0oT2USQZbGeIzc+cxuNpdE2Z6PYgdLDoI7ZJ72lURbXpfObHv/tmPgi26PjmAh/NVCgLg6+ftISuSiqpXxIpJtVVuoolIprKJr1Emu1sCxiaeIELd7mv3l"};
-const OWNER_NAME='kase',OWNER_ID=O.hash('u:'+OWNER_NAME),ID_RE=/^[\w-]{6,40}$/;
+const OWN={"pub":{"kty":"EC","crv":"P-256","x":"WrYAczseJS6eEeKZdlSg3D1T-rOA5tNhuD3w0JXAWlw","y":"eWbTVhCSvMbhaht94XrvMA2eqyQMtx6BJmgu37FghBA"},"s":"L1/hA1UyRQcE4842/Ehw2g==","iv":"2fnirWF26rbM6xHi","ct":"k4nCINtrbDE9yW4dlLx8aVkbrNhRIkXMTDcR7Sk4Ui1nmtLJqK1n6b8SkkBO+FffahvT1ZpqiKMBddXLdZMz+gXWjFSUaxvu0zK7ThM4t4hOz4g3k+Sc1t3pRUBgz1ut48AbTIPp5dAzK9hDo7D7lUp+VrPVmFxHiWD7XwJTtFvtikKStrWXry1usZul9VYi8IWJsYiIxJAEbchh2oqiKpQ7dycuUYVuIQ9La8rmBoGZKs/WrszZXHy1zCRUeYHQ51BveDQCl4d2LX7jUNmuKwDEP+ADHteCHQPj0vfM"},ADM={"pub":{"kty":"EC","crv":"P-256","x":"w8YoINTihtF7CCsDr-FWEAP3cavTUgu5XYeFKIe_44I","y":"G0t5VnJljjdI1Ik5UoqwnaTCJIQtuA2CGL4KFyrWz6g"},"s":"CTr6DfWJ4Uz1cq/JQL6T0A==","iv":"+WQ8JFHOZmw+wG7s","ct":"Q2yWg88HaEQOkaU+yWihCh2uWbn4jZfC1nw76cUgCb/NtpVZyiXWk7+iSg11qqkmRpsMnBpb9C8yP36ykM5HAempbw2nHuSCIeiM4l6vqjgrjcgTK/ztCc8C5TtcZCx07+sBhG7ZXiKe6YUCds6gHCTdhPjoIWmTSN/AZPOKn9Y3Cm0Ujv3wHVsClARahKxhamdF9vMXuv1VlQ6rLBBXerOLRM7Mf0T9J7glbtfgOYDOioIQ0YMRRDe4cyXExSXic4sypoNCu6b+axRADIeySzlKAHio3/lrdxOEWD9X"};
+const OWNER_NAME='kase',ADMIN_NAME='angelyeuyeu',OWNER_ID=O.hash('u:'+OWNER_NAME),ADMIN_ID=O.hash('u:'+ADMIN_NAME),ID_RE=/^[\w-]{6,40}$/;
 const enc=s=>new TextEncoder().encode(s),b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const clean=(v,n)=>String(v==null?'':v).replace(/[<>&"'`]/g,'').slice(0,n);
 
@@ -2918,37 +2918,39 @@ function mkDid(){let d=null;try{d=localStorage.getItem('pp2-did')}catch(e){}
 const DID=mkDid();
 
 /* ---------- signatures ---------- */
-let pubP=null,ownerKey=null,fails=0,lock=0;
-const pubKey=()=>pubP||(pubP=SB.importKey('jwk',OWN.pub,{name:'ECDSA',namedCurve:'P-256'},false,['verify']));
-const verify=async(str,sig)=>{try{return await SB.verify({name:'ECDSA',hash:'SHA-256'},await pubKey(),ub64(sig),enc(str))}catch(e){return false}};
-const owner=()=>!!ownerKey&&(O.acct()||{}).id===OWNER_ID;
-const sign=async str=>{if(!owner())throw 0;return b64(await SB.sign({name:'ECDSA',hash:'SHA-256'},ownerKey,enc(str)))};
-const reserved=n=>String(n).trim().toLowerCase()===OWNER_NAME,safe=n=>reserved(n)?n+'_':n;
-async function ownerLogin(pass){const now=Date.now();
+const pubs={},keys={o:null,a:null};let fails=0,lock=0;
+const pubKey=r=>pubs[r]||(pubs[r]=SB.importKey('jwk',(r==='a'?ADM:OWN).pub,{name:'ECDSA',namedCurve:'P-256'},false,['verify']));
+const verify=async(str,sig,role)=>{try{return await SB.verify({name:'ECDSA',hash:'SHA-256'},await pubKey(role),ub64(sig),enc(str))}catch(e){return false}};
+const owner=()=>!!keys.o&&(O.acct()||{}).id===OWNER_ID,admin=()=>!!keys.a&&(O.acct()||{}).id===ADMIN_ID,staff=()=>owner()||admin(),myRole=()=>owner()?'o':admin()?'a':'';
+const sign=async str=>{const r=myRole();if(!r)throw 0;return b64(await SB.sign({name:'ECDSA',hash:'SHA-256'},keys[r],enc(str)))};
+const LOW=n=>String(n).trim().toLowerCase(),reserved=n=>LOW(n)===OWNER_NAME||LOW(n)===ADMIN_NAME,safe=n=>reserved(n)?n+'_':n;
+async function ownerLogin(pass,name){const now=Date.now(),role=LOW(name)===ADMIN_NAME?'a':'o',B=role==='a'?ADM:OWN;
  if(now<lock)return O.setS(tr('Sai quá nhiều lần, thử lại sau ','Too many attempts, try again in ')+Math.ceil((lock-now)/1000)+'s');
  try{const k0=await SB.importKey('raw',enc(pass),'PBKDF2',false,['deriveKey']);
-  const k=await SB.deriveKey({name:'PBKDF2',salt:ub64(OWN.s),iterations:310000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
-  const jwk=JSON.parse(new TextDecoder().decode(await SB.decrypt({name:'AES-GCM',iv:ub64(OWN.iv)},k,ub64(OWN.ct))));
-  ownerKey=await SB.importKey('jwk',jwk,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
-  fails=0;O.setAcct({id:OWNER_ID,n:OWNER_NAME,p:'',g:0,o:1});toast('👑 '+tr('Đã đăng nhập Owner','Signed in as Owner'))
+  const k=await SB.deriveKey({name:'PBKDF2',salt:ub64(B.s),iterations:310000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+  const jwk=JSON.parse(new TextDecoder().decode(await SB.decrypt({name:'AES-GCM',iv:ub64(B.iv)},k,ub64(B.ct))));
+  keys[role]=await SB.importKey('jwk',jwk,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+  fails=0;O.setAcct({id:role==='a'?ADMIN_ID:OWNER_ID,n:role==='a'?ADMIN_NAME:OWNER_NAME,p:'',g:0,o:1});toast(role==='a'?'🛡 '+tr('Đã đăng nhập Admin','Signed in as Admin'):'👑 '+tr('Đã đăng nhập Owner','Signed in as Owner'))
  }catch(e){if(++fails>=5){lock=now+30000;fails=0}O.setS(tr('Sai tên đăng nhập hoặc mật khẩu.','Wrong username or password.'))}}
 
 /* ---------- ban records: {k:'a'|'d', v:id, u:until(0=forever,-1=unban), r:reason, ts, sig, n:name} ---------- */
 let bans=[];try{bans=JSON.parse(localStorage.getItem('pp2-bans')||'[]')||[]}catch(e){}
 const saveBans=()=>{try{localStorage.setItem('pp2-bans',JSON.stringify(bans))}catch(e){}};
-const recStr=r=>'B|'+r.k+'|'+r.v+'|'+r.u+'|'+r.ts+'|'+r.r;
-const okShape=r=>r&&typeof r==='object'&&(r.k==='a'||r.k==='d')&&typeof r.v==='string'&&ID_RE.test(r.v)&&Number.isFinite(r.u)&&Number.isFinite(r.ts)&&typeof r.r==='string'&&r.r.length<=100&&typeof r.sig==='string'&&r.sig.length<200;
+const recStr=r=>'B|'+r.by+'|'+r.k+'|'+r.v+'|'+r.u+'|'+r.ts+'|'+r.r;
+const okShape=r=>r&&typeof r==='object'&&(r.by==='o'||r.by==='a')&&(r.k==='a'||r.k==='d')&&typeof r.v==='string'&&ID_RE.test(r.v)&&Number.isFinite(r.u)&&Number.isFinite(r.ts)&&typeof r.r==='string'&&r.r.length<=100&&typeof r.sig==='string'&&r.sig.length<200;
 const latest=(k,v)=>bans.filter(r=>r.k===k&&r.v===v).sort((a,b)=>b.ts-a.ts)[0];
 const active=r=>!!r&&(r.u===0||r.u>Date.now());
 const banOf=(k,v)=>{const r=latest(k,v);return active(r)?r:null};
 async function mergeRecs(list){let ch=false;if(!SB)return false;
  for(const r0 of list.slice(0,60)){if(!okShape(r0))continue;
-  const r={k:r0.k,v:r0.v,u:r0.u,r:r0.r,ts:r0.ts,sig:r0.sig,n:clean(r0.n,12)};
-  if(r.k==='a'&&r.v===OWNER_ID)continue;const cur=latest(r.k,r.v);if(cur&&cur.ts>=r.ts)continue;
-  if(!await verify(recStr(r),r.sig))continue;
+  const r={by:r0.by,k:r0.k,v:r0.v,u:r0.u,r:r0.r,ts:r0.ts,sig:r0.sig,n:clean(r0.n,12)};
+  if(r.k==='a'&&r.v===OWNER_ID)continue;
+  if(r.by==='a'){const now=Date.now(),D5=5*864e5+3e5;if(r.k!=='a'||(r.u!==-1&&(r.u<=0||r.u>now+D5||r.u-r.ts>D5)))continue}
+  const cur=latest(r.k,r.v);if(cur&&(cur.ts>=r.ts||(cur.by==='o'&&r.by==='a')))continue;
+  if(!await verify(recStr(r),r.sig,r.by))continue;
   bans=bans.filter(x=>!(x.k===r.k&&x.v===r.v));bans.push(r);ch=true}
  if(ch){const now=Date.now();bans=bans.filter(x=>x.u===0||(x.u>now)||(x.u===-1&&now-x.ts<30*864e5)).slice(-200);saveBans()}return ch}
-async function signRec(k,v,u,r,n){const rec={k,v,u,r:clean(r,100),ts:Date.now(),n:clean(n,12)};rec.sig=await sign(recStr(rec));return rec}
+async function signRec(k,v,u,r,n){const rec={by:myRole(),k,v,u,r:clean(r,100),ts:Date.now(),n:clean(n,12)};rec.sig=await sign(recStr(rec));return rec}
 const when=r=>r.u?tr('đến ','until ')+new Date(r.u).toLocaleString():tr('vĩnh viễn','permanently');
 const banText=r=>(r.k==='d'?tr('Thiết bị của bạn','Your device'):tr('Tài khoản của bạn','Your account'))+tr(' đã bị cấm ',' is banned ')+when(r)+(r.r?' · '+r.r:'');
 const dur=ms=>{const tm=Math.max(1,Math.ceil(ms/6e4)),d=Math.floor(tm/1440),h=Math.floor(tm%1440/60),mi=tm%60,a=[];if(d)a.push(d+' '+tr('ngày','d'));if(h)a.push(h+' '+tr('giờ','h'));if(mi)a.push(mi+' '+tr('phút','m'));return a.join(' ')};
@@ -2975,18 +2977,18 @@ const enforceAll=()=>{for(const k in O.conns)checkConn(O.conns[k]);selfCheck()};
 function hostOpen(c){ids[c.peer]={acct:'',did:'',hi:0};try{if(bans.length)c.send({t:'bans',list:bans.slice(-40)});c.send({t:'names',list:namesOut()})}catch(e){}
  setTimeout(()=>{if(ids[c.peer]&&!ids[c.peer].hi)kickConn(c,{old:1})},12000)}
 const hostClose=id=>{delete ids[id]};
-const whoLocal=t=>t==='host'?{a:(O.acct()||{}).id||'',d:DID}:{a:ids[t]?ids[t].acct:'',d:ids[t]?ids[t].did:''};
-function execKick(t,why){if(t==='host'){O.leave();kickNotice(why);return}
+const whoLocal=(t,role)=>{const r=t==='host'?{a:(O.acct()||{}).id||'',d:DID}:{a:ids[t]?ids[t].acct:'',d:ids[t]?ids[t].did:''};if(role==='a')r.d='';return r};
+function execKick(t,why){if(t==='host'){if(owner())return;O.leave();kickNotice(why);return}
  const c=O.conns[t];if(c&&!(ids[t]&&ids[t].acct===OWNER_ID))kickConn(c,{kick:1,why})}
-async function okCmd(d){if(!d||typeof d.sig!=='string'||!['kick','whois'].includes(d.act)||!SB)return false;
- const t=String(d.target||'').slice(0,60);
- if(!Number.isFinite(d.ts)||Math.abs(Date.now()-d.ts)>3e5||typeof d.nonce!=='string'||d.nonce.length>40||seen.has(d.nonce)||d.room!==O.room())return false;
- if(!await verify('C|'+d.act+'|'+t+'|'+d.ts+'|'+d.nonce+'|'+d.room+'|'+clean(d.r,100),d.sig))return false;
- seen.add(d.nonce);if(seen.size>500)seen.clear();return true}
+async function okCmd(d){if(!d||typeof d.sig!=='string'||!['kick','whois'].includes(d.act)||!SB)return '';const by=d.by==='a'?'a':'o',t=String(d.target||'').slice(0,60);
+ if(!Number.isFinite(d.ts)||Math.abs(Date.now()-d.ts)>3e5||typeof d.nonce!=='string'||d.nonce.length>40||seen.has(d.nonce)||d.room!==O.room())return '';
+ if(!await verify('C|'+by+'|'+d.act+'|'+t+'|'+d.ts+'|'+d.nonce+'|'+d.room+'|'+clean(d.r,100),d.sig,by))return '';
+ seen.add(d.nonce);if(seen.size>500)seen.clear();return by}
 async function modCmd(c,d){
+ if(d.act==='adm'){if(await okAdm(d.m))routeAdm(d.m,c.peer);return}
  if(d.act==='ban'){if(await mergeRecs([d.rec])){O.bcast({t:'bans',list:[d.rec]},c.peer);enforceAll()}return}
- if(!await okCmd(d))return;const t=String(d.target);
- if(d.act==='kick')execKick(t,clean(d.r,100));else try{c.send({t:'who',target:t,...whoLocal(t)})}catch(e){}}
+ const by=await okCmd(d);if(!by)return;const t=String(d.target);
+ if(d.act==='kick')execKick(t,clean(d.r,100));else try{c.send({t:'who',target:t,...whoLocal(t,by)})}catch(e){}}
 function hostMsg(c,d){
  if(d.t==='hi'){const i=ids[c.peer]||(ids[c.peer]={});i.hi=1;i.acct=String(d.a||'').slice(0,40);i.did=String(d.d||'').slice(0,40);
   learnMany(d.n);checkConn(c);mergeRecs(Array.isArray(d.b)?d.b:[]).then(ch=>{if(ch)enforceAll();else checkConn(c)});return true}
@@ -3001,48 +3003,50 @@ function guestMsg(d){
   else if(d.kick){O.leave();kickNotice(clean(d.why,100))}
   else{O.leave();infoNotice(tr('Hãy tải lại game để lấy phiên bản mới nhất.','Please reload the game to get the latest version.'))}
   return true}
+ if(d.t==='adm'){okAdm(d).then(ok=>{if(!ok)return;const id=O.myId();if(d.to==='all'||d.to===id)try{applyAdm(d.act,JSON.parse(d.a),ok)}catch(e){}});return true}
  if(d.t==='names'){learnMany(d.list);return true}
  if(d.t==='bans'){mergeRecs(Array.isArray(d.list)?d.list:[]).then(ch=>{if(ch)selfCheck()});return true}
  if(d.t==='who'){const p=pend[d.target];if(p){delete pend[d.target];p({a:String(d.a||''),d:String(d.d||'')})}return true}
  return false}
 
 /* ---------- owner actions ---------- */
-async function sendSigned(act,t,reason){const ts=Date.now(),nonce=Math.random().toString(36).slice(2)+ts.toString(36),room=O.room(),r=clean(reason,100),
- sig=await sign('C|'+act+'|'+t+'|'+ts+'|'+nonce+'|'+room+'|'+r),hc=O.hostConn();if(hc&&hc.open)hc.send({t:'mod',act,target:t,ts,nonce,room,r,sig})}
+async function sendSigned(act,t,reason){const ts=Date.now(),nonce=Math.random().toString(36).slice(2)+ts.toString(36),room=O.room(),r=clean(reason,100),by=myRole(),
+ sig=await sign('C|'+by+'|'+act+'|'+t+'|'+ts+'|'+nonce+'|'+room+'|'+r),hc=O.hostConn();if(hc&&hc.open)hc.send({t:'mod',act,target:t,ts,nonce,room,r,by,sig})}
 function whois(t){if(O.host())return Promise.resolve(whoLocal(t));
  return new Promise(res=>{pend[t]=res;sendSigned('whois',t).catch(()=>{});setTimeout(()=>{if(pend[t]){delete pend[t];res(null)}},4000)})}
 async function pushRec(rec){await mergeRecs([rec]);
  if(O.host()){O.bcast({t:'bans',list:[rec]},null);enforceAll()}else{const hc=O.hostConn();if(hc&&hc.open)hc.send({t:'mod',act:'ban',rec})}}
-async function doAct(id,act,ms,reason){const o=O.others[id];if(!o||!owner())return;const nm=o.s.n;
+async function doAct(id,act,ms,reason){const o=O.others[id];if(!o||!staff())return;const nm=o.s.n;
+ if(myRole()==='a'){if(act==='dev')return toast(tr('Admin không được ban thiết bị.','Admins cannot ban devices.'));if(act==='ban'){if(ms<=0)return toast(tr('Admin phải nhập thời hạn (tối đa 5 ngày).','Admins must set a duration (max 5 days).'));ms=Math.min(ms,5*864e5)}}
  try{if(act==='kick'){if(O.host())execKick(id,clean(reason,100));else await sendSigned('kick',id,reason);return toast('👢 '+tr('Đã kick ','Kicked ')+nm)}
   const w=await whois(id);const val=w&&(act==='ban'?w.a:w.d);
   if(!val||!ID_RE.test(val)||val===OWNER_ID)return toast(tr('Không lấy được ID của người này.','Could not get this player’s ID.'));
   const rec=await signRec(act==='ban'?'a':'d',val,ms>0?Date.now()+ms:0,reason,nm);await pushRec(rec);
   toast((act==='ban'?'⛔ ':'📵 ')+tr('Đã cấm ','Banned ')+nm+' · '+when(rec))
  }catch(e){toast(tr('Không thực hiện được.','Action failed.'))}}
-async function unban(r){try{const rec=await signRec(r.k,r.v,-1,'',r.n);await pushRec(rec);toast('✅ '+tr('Đã gỡ cấm','Unbanned'))}catch(e){}}
+async function unban(r){if(myRole()==='a'&&r.by!=='a')return toast(tr('Chỉ Owner gỡ được lệnh cấm này.','Only the Owner can lift this ban.'));try{const rec=await signRec(r.k,r.v,-1,'',r.n);await pushRec(rec);toast('✅ '+tr('Đã gỡ cấm','Unbanned'))}catch(e){}}
 
 /* ---------- dialogs ---------- */
 const dlg=el('div');dlg.style.cssText='position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(10,5,20,.65);padding:12px';
 const dc=el('div','mpc');dlg.append(dc);document.body.append(dlg);
 const closeD=()=>{dlg.style.display='none'};dlg.addEventListener('pointerdown',e=>{if(e.target===dlg)closeD()});
 const mkIn=(ph,type,max)=>{const i=el('input');i.placeholder=ph;if(type)i.type=type;if(max)i.maxLength=max;['keydown','keyup','keypress'].forEach(k=>i.addEventListener(k,e=>e.stopPropagation()));return i};
-function openDlg(id,act){const o=O.others[id];if(!o||!owner())return;dc.textContent='';
+function openDlg(id,act){const o=O.others[id];if(!o||!staff())return;dc.textContent='';
  const T={kick:['👢 Kick',tr('Đuổi khỏi phòng (vào lại được)','Remove from the room (can rejoin)')],ban:['⛔ Ban',tr('Cấm tài khoản','Ban the account')],dev:['📵 '+tr('Ban thiết bị','Ban device'),tr('Cấm thiết bị này chơi online','Block this device from online play')]}[act];
  dc.append(el('b',null,T[0]+' · '+o.s.n),el('div','sm',T[1]));
  const why=mkIn(tr('Lý do (người bị phạt sẽ thấy)','Reason (the player will see it)'),'',100),fd=mkIn('d','number',4),fh=mkIn('h','number',4),fm=mkIn('m','number',5),pv=el('div','sm');
- const nz=v=>Math.max(0,Math.floor(+v||0)),getMs=()=>Math.min(3650*864e5,nz(fd.value)*864e5+nz(fh.value)*36e5+nz(fm.value)*6e4);
- const upd=()=>{const ms=getMs();pv.textContent=tr('Thời hạn: ','Duration: ')+(ms?dur(ms):tr('vĩnh viễn','permanent'))};
+ const nz=v=>Math.max(0,Math.floor(+v||0)),getMs=()=>Math.min(admin()?5*864e5:3650*864e5,nz(fd.value)*864e5+nz(fh.value)*36e5+nz(fm.value)*6e4);
+ const upd=()=>{const ms=getMs();pv.textContent=tr('Thời hạn: ','Duration: ')+(ms?dur(ms):admin()?tr('chưa nhập (bắt buộc, tối đa 5 ngày)','required (max 5 days)'):tr('vĩnh viễn','permanent'))};
  [fd,fh,fm].forEach(i=>{i.min=0;i.addEventListener('input',upd)});
  if(act!=='kick'){const row=el('div','row2'),pr=el('div','row2');row.append(fd,fh,fm);
-  [['10m',0,0,10],['1h',0,1,0],['1d',1,0,0],['7d',7,0,0],['∞',0,0,0]].forEach(([lb,d,h,mi])=>pr.append(btn(lb,()=>{fd.value=d||'';fh.value=h||'';fm.value=mi||'';upd()})));
-  dc.append(el('div','sm',tr('d = ngày, h = giờ, m = phút. Để trống hết = vĩnh viễn.','d = days, h = hours, m = minutes. Leave all empty = permanent.')),row,pr,pv);upd()}
+  (admin()?[['10m',0,0,10],['1h',0,1,0],['1d',1,0,0],['5d',5,0,0]]:[['10m',0,0,10],['1h',0,1,0],['1d',1,0,0],['7d',7,0,0],['∞',0,0,0]]).forEach(([lb,d,h,mi])=>pr.append(btn(lb,()=>{fd.value=d||'';fh.value=h||'';fm.value=mi||'';upd()})));
+  dc.append(el('div','sm',admin()?tr('d = ngày, h = giờ, m = phút. Tối đa 5 ngày.','d = days, h = hours, m = minutes. Max 5 days.'):tr('d = ngày, h = giờ, m = phút. Để trống hết = vĩnh viễn.','d = days, h = hours, m = minutes. Leave all empty = permanent.')),row,pr,pv);upd()}
  dc.append(why);
  const r=el('div','row2');r.append(btn(tr('Xác nhận','Confirm'),()=>{const ms=act==='kick'?0:getMs(),rs=why.value;closeD();doAct(id,act,ms,rs)},'pri'),btn(tr('Huỷ','Cancel'),closeD));dc.append(r);dlg.style.display='flex'}
-function list(){if(!owner())return;dc.textContent='';dc.append(el('b',null,'🛡 '+tr('Danh sách cấm','Ban list')));
+function list(){if(!staff())return;dc.textContent='';dc.append(el('b',null,'🛡 '+tr('Danh sách cấm','Ban list')));
  const act=bans.filter(active).sort((a,b)=>b.ts-a.ts);
  if(!act.length)dc.append(el('div',null,tr('Chưa có ai bị cấm.','Nobody is banned.')));
- act.forEach(r=>{const row=el('div','prow'),sp=el('span',null,(r.k==='d'?'📵 ':'⛔ ')+(r.n||r.v.slice(0,8))+' · '+when(r)+(r.r?' · '+r.r:''));row.append(sp,btn(tr('Gỡ','Unban'),()=>{unban(r).then(list)}));dc.append(row)});
+ act.forEach(r=>{const row=el('div','prow'),sp=el('span',null,(r.k==='d'?'📵 ':'⛔ ')+(r.n||r.v.slice(0,8))+' · '+when(r)+(r.r?' · '+r.r:''));row.append(sp);if(owner()||r.by==='a')row.append(btn(tr('Gỡ','Unban'),()=>{unban(r).then(list)}));dc.append(row)});
  dc.append(btn(tr('Đóng','Close'),closeD));dlg.style.display='flex'}
 
 /* ---------- known account names: best-effort "name already created" check across devices ---------- */
@@ -3051,15 +3055,69 @@ const saveNames=()=>{try{localStorage.setItem('pp2-names',JSON.stringify([...nse
 const learn=id=>{id=String(id||'');if(!/^[a-z0-9]{3,10}$/.test(id)||nset.has(id))return false;nset.add(id);return true};
 const learnMany=l=>{let ch=false;if(Array.isArray(l))for(const x of l.slice(0,400))if(learn(x))ch=true;if(ch)saveNames();return ch};
 const nid=n=>O.hash('u:'+String(n).trim().toLowerCase()),namesOut=()=>[...nset].slice(-250);
-try{const us=JSON.parse(localStorage.getItem('pp2-users')||'{}');for(const k in us)learn(O.hash('u:'+k))}catch(e){}learn(OWNER_ID);saveNames();
+try{const us=JSON.parse(localStorage.getItem('pp2-users')||'{}');for(const k in us)learn(O.hash('u:'+k))}catch(e){}learn(OWNER_ID);learn(ADMIN_ID);saveNames();
 const nameTaken=n=>nset.has(nid(n)),addName=n=>{if(learn(nid(n)))saveNames()};
 function taken(n){const m=tr('Tên "','The name "')+n+tr('" đã có người tạo rồi. Hãy chọn tên khác.','" has already been created. Please choose another one.');O.setS(m);notice('🚫',tr('Tên đã được sử dụng','Name already taken'),[['',m]])}
-window.PPM={nameTaken,taken,addName,learn:id=>{if(learn(id))saveNames()},reserved,safe,ownerLogin,owner,blocked,deny,hello,hostOpen,hostMsg,hostClose,guestMsg,list,_t:{bans:()=>bans,banOf,mergeRecs,signRec,DID,OWNER_ID}};
-Object.assign(O,{owner,mod:openDlg});
+/* ---------- owner admin: dev menu is owner-only + multiplayer admin ---------- */
+let admOpen=false;
+try{const _om=openMenu;openMenu=function(t){if(t==='dev')devOn=staff();return _om.apply(this,arguments)}}catch(e){}
+setInterval(()=>{if(devOn&&!(staff()&&(menu==='dev'||admOpen)))devOn=false},300);
+const bAdm=el('button','btn','🛡 Admin'),hudRow=document.querySelector('#hud>.row:last-child')||document.getElementById('hud');
+hudRow.append(bAdm);bAdm.onclick=()=>{if(!staff())return;devOn=true;openMenu('dev')};
+setInterval(()=>{bAdm.hidden=!(staff()&&!title);if(!bAdm.isConnected)hudRow.append(bAdm)},300);
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,Math.floor(+v||0)));
+function applyAdm(act,args,by){if(by==='a'&&owner())return;const self=staff();
+ if(act==='weather'){if(!O.host())return;const w=args.w;if(w==='rain'){raining=true;rainT=90}else if(w==='snow'){WX.snow=true;wxT=90}else if(w==='clear'){raining=false;rainT=120;for(const k in WX)WX[k]=false;wxT=120}return}
+ if(act==='clearchat'){O.clearChat();return}
+ if(self)return;const pre=tr('Owner tặng bạn ','Owner gave you ');
+ if(act==='coins'){const n=clampN(args.n,1,1e9);coins+=n;hudDirty();toast('💰 '+pre+n.toLocaleString()+tr(' xu!',' coins!'))}
+ else if(act==='fish'){const i=clampN(args.i,0,SP.length-1),n=clampN(args.n,1,9999);inv[i]+=n;hudDirty();toast('🐟 '+pre+n+' '+L(SP[i].n))}
+ else if(act==='allfish'){const n=clampN(args.n,1,99);for(let i=0;i<SP.length;i++)inv[i]+=n;hudDirty();toast('🐟 '+pre+'+'+n+tr(' mỗi loài cá',' of every fish'))}
+ else if(act==='bait'){const n=clampN(args.n,1,9999);baitN+=n;hudDirty();toast('🪱 '+pre+n+tr(' mồi',' bait'))}
+ else if(act==='msg')notice('📢',tr('Thông báo từ Owner','Owner announcement'),[['',clean(args.t,120)]])
+ else if(act==='tp'){if(title||cut)return;const m=clampN(args.m,0,MN.length-1),x=+args.x||0,y=+args.y||0;menu=null;fs='idle';if(m!==curMap)loadMap(m);
+  const c=[[x+10,y],[x-10,y],[x,y+9],[x,y-9],[x,y]].find(p=>canStand(p[0],p[1]));if(c){P.x=c[0];P.y=c[1]}pet.x=P.x;pet.y=P.y;toast('✈ '+tr('Owner đã gọi bạn tới!','The Owner summoned you!'))}}
+async function okAdm(d){if(!d||typeof d.sig!=='string'||typeof d.a!=='string'||d.a.length>400||!SB)return '';const by=d.by==='a'?'a':'o',
+ to=String(d.to||'').slice(0,60),act=String(d.act||'').slice(0,20);
+ if(!Number.isFinite(d.ts)||Math.abs(Date.now()-d.ts)>3e5||typeof d.nonce!=='string'||d.nonce.length>40||seen.has(d.nonce)||d.room!==O.room())return '';
+ if(!await verify('A|'+by+'|'+act+'|'+to+'|'+d.a+'|'+d.ts+'|'+d.nonce+'|'+d.room,d.sig,by))return '';seen.add(d.nonce);if(seen.size>500)seen.clear();return by}
+function routeAdm(m,from){const to=m.to;
+ if(to==='all')O.bcast(m,from);else if(to!=='host'){const c=O.conns[to];if(c&&c.open)c.send(m)}
+ if(to==='all'||to==='host')try{applyAdm(m.act,JSON.parse(m.a),m.by==='a'?'a':'o')}catch(e){}}
+async function sendAdm(act,to,args){if(!staff()||!O.room())return;
+ const a=JSON.stringify(args||{}),ts=Date.now(),nonce=Math.random().toString(36).slice(2)+ts.toString(36),room=O.room(),
+  by=myRole(),sig=await sign('A|'+by+'|'+act+'|'+to+'|'+a+'|'+ts+'|'+nonce+'|'+room),m={t:'adm',act,to,a,ts,nonce,room,by,sig};
+ if(O.host())routeAdm(m,null);else{const hc=O.hostConn();if(hc&&hc.open)hc.send({t:'mod',act:'adm',m})}}
+const aov=el('div');aov.style.cssText='position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(10,5,20,.65);padding:12px';
+const ac=el('div','mpc');aov.append(ac);document.body.append(aov);
+const closeA=()=>{aov.style.display='none';admOpen=false};aov.addEventListener('pointerdown',e=>{if(e.target===aov)closeA()});
+const selCss='font:inherit;padding:4px;border:3px solid var(--line);background:#fff;color:#2a1a3a;min-width:0;width:100%';
+function renderAdm(){ac.textContent='';ac.append(el('b',null,'🌐 Multiplayer Admin'));
+ if(!O.room())ac.append(el('div','sm',tr('Hãy vào một phòng hoặc server online để dùng các nút này.','Join an online room or server to use these tools.')));
+ const sel=el('select');sel.style.cssText=selCss;[['all',tr('👥 Tất cả mọi người','👥 Everyone')]].concat(Object.keys(O.others).map(k=>[k,'👤 '+O.others[k].s.n])).forEach(([v,t])=>{const o=el('option',null,t);o.value=v;sel.append(o)});
+ const go=(act,args,to)=>{if(!O.room())return toast(tr('Chưa vào phòng online.','Not in an online room.'));sendAdm(act,to||sel.value,args).then(()=>toast('✅ '+tr('Đã gửi','Sent')))};
+ const sec=t=>ac.append(el('h4',null,t)),row=(...x)=>{const r=el('div','row2');r.append(...x);ac.append(r)};
+ ac.append(el('div','sm',tr('Gửi tới:','Send to:')),sel);
+ sec('💰 '+tr('Xu','Coins'));row(...[100,1000,10000,100000].map(n=>btn('+'+n.toLocaleString(),()=>go('coins',{n}))));
+ const cn=mkIn(tr('Số xu khác','Custom amount'),'number',9);row(cn,btn(tr('Gửi xu','Send'),()=>{const n=Math.floor(+cn.value);if(n>0)go('coins',{n:Math.min(n,1e9)})}));
+ sec('🐟 '+tr('Cá và mồi','Fish & bait'));
+ const fsel=el('select');fsel.style.cssText=selCss;SP.map((s,i)=>i).sort((a,b)=>SP[b].t-SP[a].t||SP[b].p-SP[a].p).forEach(i=>{const o=el('option',null,'['+L(RAR[SP[i].t]||'')+'] '+L(SP[i].n));o.value=i;fsel.append(o)});
+ const fn=mkIn(tr('Số lượng','Amount'),'number',4);fn.value=1;ac.append(fsel);row(fn,btn(tr('Tặng cá này','Give this fish'),()=>go('fish',{i:+fsel.value,n:Math.max(1,Math.floor(+fn.value))})));
+ row(btn(tr('Mỗi loài +1','+1 of every fish'),()=>go('allfish',{n:1})),btn(tr('+50 mồi','+50 bait'),()=>go('bait',{n:50})));
+ sec('📢 '+tr('Thông báo','Announcement'));const tx=mkIn(tr('Nội dung (hiện giữa màn hình)','Message (shown mid-screen)'),'',120);row(tx,btn(tr('Gửi','Send'),()=>{if(tx.value.trim())go('msg',{t:tx.value})}));
+ sec('🧭 '+tr('Chỗ ở & chat','Position & chat'));row(btn('✈ '+tr('Gọi về chỗ tôi','Summon to me'),()=>go('tp',{m:curMap,x:P.x,y:P.y})),btn('🧹 '+tr('Xoá chat','Clear chat'),()=>go('clearchat',{},'all')));
+ sec('🌦 '+tr('Thời tiết cả phòng','Room weather'));row(btn('🌧',()=>go('weather',{w:'rain'},'host')),btn('❄',()=>go('weather',{w:'snow'},'host')),btn('☀',()=>go('weather',{w:'clear'},'host')));
+ ac.append(btn(tr('Đóng','Close'),closeA))}
+function adminOpen(){if(!staff())return;admOpen=true;renderAdm();aov.style.display='flex'}
+
+window.PPM={staff,admin,adminOpen,nameTaken,taken,addName,learn:id=>{if(learn(id))saveNames()},reserved,safe,ownerLogin,owner,blocked,deny,hello,hostOpen,hostMsg,hostClose,guestMsg,list,_t:{sendAdm,applyAdm,bans:()=>bans,banOf,mergeRecs,signRec,DID,OWNER_ID}};
+Object.assign(O,{owner,staff,role:myRole,isOwner:i=>i===OWNER_ID,mod:openDlg});
 setTimeout(selfCheck,1500);
 })();
 </script>
+<script id="pp-admin-hook">
+{const _db=devBody;devBody=function(){const h=_db();if(!devOn||!(window.PPM&&PPM.staff()))return h;const ex=`<div class='row'>${btn('padm:0','🌐 Multiplayer Admin',false,'pri')}</div>`;return h.includes('</b><h3>')?h.replace('</b><h3>','</b>'+ex+'<h3>'):ex+h}}</script>
 <script id="pp-version">
-(()=>{const v=document.createElement('div');v.id='ppVer';v.textContent='v92';v.style.cssText='position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99999;font:12px ui-monospace,Menlo,monospace;color:#fff;opacity:.8;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none;display:none';document.body.append(v);const m=document.getElementById('modal');setInterval(()=>{v.style.display=(title||(m&&!m.hidden))?'block':'none'},250)})();</script>
+(()=>{const v=document.createElement('div');v.id='ppVer';v.textContent='v93';v.style.cssText='position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99999;font:12px ui-monospace,Menlo,monospace;color:#fff;opacity:.8;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none;display:none';document.body.append(v);const m=document.getElementById('modal');setInterval(()=>{v.style.display=(title||(m&&!m.hidden))?'block':'none'},250)})();</script>
 </body>
 </html>
