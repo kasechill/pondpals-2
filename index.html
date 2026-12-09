@@ -2333,7 +2333,7 @@ const clnS=(v,n)=>String(v==null?'':v).replace(/[<>&"'`]/g,'').slice(0,n),hash=s
 let peer=null,host=false,hostConn=null,room='',isPub=false,pubN=0,cap=8,pubTry=0,myName='Cat',lastCh=0,lastEm=0,openChat=false,giftTo=null,sig='',hr=null,firstW=true,view='lobby',acct=null,gAt=[],gSum=[];
 const conns={},others={},pfs={},me_={};
 let hashRoom='';try{const m=location.hash.match(/room=([A-Za-z]{4})/);if(m)hashRoom=m[1].toUpperCase()}catch(e){}
-try{acct=JSON.parse(PS.getItem('pp2-acct')||'null')}catch(e){}if(acct&&acct.n)myName=clnS(acct.n,12)||'Cat';
+try{acct=JSON.parse(PS.getItem('pp2-acct')||'null')}catch(e){}if(acct&&acct.o)acct=null;if(acct&&acct.n)myName=clnS(acct.n,12)||'Cat';
 
 /* ---------- UI shell ---------- */
 const sty=el('style');sty.textContent=`
@@ -2397,19 +2397,22 @@ async function hp(pass,salt,fb){
 const loginOk=u=>setAcct({id:hash('u:'+u.u.toLowerCase()),n:u.u,p:'',g:0});
 async function doReg(name,p1,p2){name=name.trim();
  if(!/^[\p{L}\p{N}_.-]{3,12}$/u.test(name))return setS(name.length<3?tr('Tên đăng nhập ít nhất 3 ký tự.','Username needs at least 3 characters.'):tr('Tên đăng nhập 3–12 ký tự: chữ, số, _ . -','Username: 3–12 chars: letters, digits, _ . -'));
+ if(window.PPM&&PPM.reserved(name))return setS(tr('Tên này đã được giữ riêng.','This name is reserved.'));
+ if(window.PPM&&PPM.nameTaken(name))return PPM.taken(name);
  if(p1.length<8)return setS(tr('Mật khẩu ít nhất 8 ký tự.','Password needs at least 8 characters.'));
  if(p1!==p2)return setS(tr('Mật khẩu nhập lại không khớp.','Passwords do not match.'));
  const us=users(),key=name.toLowerCase();if(us[key])return setS(tr('Tên đăng nhập đã có trên máy này.','That username already exists on this device.'));
  const s=b64(crypto.getRandomValues(new Uint8Array(16)));us[key]={u:name,s,h:await hp(p1,s),t:Date.now()};
  try{PS.setItem('pp2-users',JSON.stringify(us))}catch(e){return setS('Storage error')}
- passI.value=pass2I.value='';loginOk(us[key])}
+ passI.value=pass2I.value='';if(window.PPM)PPM.addName(name);loginOk(us[key])}
 async function doLogin(name,pass){const us=users(),u=us[name.trim().toLowerCase()],now=Date.now();
+ if(window.PPM&&PPM.reserved(name))return PPM.ownerLogin(pass);
  if(now<lockUntil)return setS(tr('Sai quá nhiều lần, thử lại sau ','Too many attempts, try again in ')+Math.ceil((lockUntil-now)/1000)+'s');
  if(!u||(await hp(pass,u.s,u.h.startsWith('f:')))!==u.h){if(++fails>=5){lockUntil=now+30000;fails=0}return setS(tr('Sai tên đăng nhập hoặc mật khẩu.','Wrong username or password.'))}
  fails=0;passI.value='';loginOk(u)}
 const okPic=u=>typeof u==='string'&&u.length<300&&/^https:\/\/[a-z0-9.-]*googleusercontent\.com\//i.test(u);
 const myPf0=()=>({i:acct?acct.id:'',n:myName,p:acct&&acct.p||'',g:acct&&acct.g?0:1,c:S.catches|0,r:S.rare|0,b:S.boss|0,s:cnt.filter(v=>v>0).length,rb:rebirth|0,t:Math.round(S.time||0)});const myPf=()=>Object.assign(myPf0(),window.PPC?PPC.pf():{});
-function cleanPf(p){const r=cleanPf0(p);return r&&window.PPC?PPC.cleanPf(p,r):r}
+function cleanPf(p){const r=cleanPf0(p);if(r&&!r.g&&window.PPM)PPM.learn(r.i);return r&&window.PPC?PPC.cleanPf(p,r):r}
 function cleanPf0(p){if(!p||typeof p!=='object')return null;const N=v=>Math.max(0,Math.min(1e9,+v||0))|0;return{i:clnS(p.i,12),n:clnS(p.n,12)||'?',p:okPic(p.p)?p.p:'',g:p.g?1:0,c:N(p.c),r:N(p.r),b:N(p.b),s:N(p.s),rb:N(p.rb),t:N(p.t)}}
 function sendPf(){if(!room)return;if(host)bcast({t:'p',id:'host',pf:myPf()},null);else if(hostConn&&hostConn.open)hostConn.send({t:'p',pf:myPf()})}
 function showProfile(id){if(window.PPC&&PPC.profile(pcard,id,id==='me'?myPf():pfs[id],others[id])){prof.hidden=false;return}showProfile0(id)}
@@ -2601,23 +2604,23 @@ const netErr=()=>setS(tr('Không tải được PeerJS. Kiểm tra mạng.','Cou
 function hostOnConn(c){
  if(Object.keys(conns).length>=cap-1){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>{try{c.close()}catch(e){}},400)});return}
  conns[c.peer]=c;
- c.on('open',()=>{c.send({t:'p',id:'host',pf:myPf()});if(window.PPC)PPC.sendAll(c);for(const k in pfs)if(k!==c.peer)c.send({t:'p',id:k,pf:pfs[k]})});
- c.on('data',d=>{if(!d)return;const nm=others[c.peer]?others[c.peer].s.n:clnS(d.n,12)||'?';
+ c.on('open',()=>{if(window.PPM)PPM.hostOpen(c);c.send({t:'p',id:'host',pf:myPf()});if(window.PPC)PPC.sendAll(c);for(const k in pfs)if(k!==c.peer)c.send({t:'p',id:k,pf:pfs[k]})});
+ c.on('data',d=>{if(!d)return;if(window.PPM&&PPM.hostMsg(c,d))return;const nm=others[c.peer]?others[c.peer].s.n:clnS(d.n,12)||'?';
   if(d.t==='u')setO(c.peer,d.s);
   else if(d.t==='p'){const pf=cleanPf(d.pf);if(pf){pfs[c.peer]=pf;bcast({t:'p',id:c.peer,pf},c.peer)}}
   else if(d.t==='i'){if(window.PPC)PPC.onImg(c.peer,d,1)}
   else if(d.t==='g'){d.n=nm;if(d.to==='host')gift(d);else{const t=conns[d.to];if(t&&t.open)t.send({t:'g',to:d.to,k:d.k,v:d.v,i:d.i,n:nm})}}
   else{const o=clean(d);if(o){show(c.peer,nm,o);bcast({...o,id:c.peer,n:nm},c.peer)}}});
- c.on('close',()=>{delete conns[c.peer];delete others[c.peer];delete pfs[c.peer]});c.on('error',()=>{})}
-function joinPublic(n,hop){const h=hop|0;leave(true);setS(tr('Đang vào Server ','Joining Server ')+n+'…');
+ c.on('close',()=>{delete conns[c.peer];delete others[c.peer];delete pfs[c.peer];if(window.PPM)PPM.hostClose(c.peer)});c.on('error',()=>{})}
+function joinPublic(n,hop){if(window.PPM&&PPM.blocked())return PPM.deny();const h=hop|0;leave(true);setS(tr('Đang vào Server ','Joining Server ')+n+'…');
  loadPeer().then(()=>{const p=peer=mkPeer(PID('pub'+n));
   p.on('open',()=>{if(peer===p){host=true;begin('S'+n,{pub:1,n,cap:10})}});
   p.on('error',e=>{if(peer!==p)return;if(e.type==='unavailable-id'){try{p.destroy()}catch(_){}peer=null;guestTo(PID('pub'+n),{pub:1,n,hop:h})}else setS(tr('Lỗi mạng: ','Network error: ')+e.type)});
   p.on('connection',c=>{if(peer===p)hostOnConn(c)})},netErr)}
 function guestTo(id,o){const p=peer=mkPeer();let ok=0;
  p.on('open',()=>{if(peer!==p)return;const c=p.connect(id,{serialization:'json',reliable:true});
-  c.on('open',()=>{ok=1;hostConn=c;begin(o.pub?'S'+o.n:o.code,o)});
-  c.on('data',d=>{if(!d)return;
+  c.on('open',()=>{ok=1;hostConn=c;begin(o.pub?'S'+o.n:o.code,o);if(window.PPM)PPM.hello(c)});
+  c.on('data',d=>{if(!d)return;if(window.PPM&&PPM.guestMsg(d))return;
    if(d.t==='full'){leave(true);if(o.pub&&o.hop<2){const n2=o.n%3+1;setS('Server '+o.n+tr(' đầy, thử Server ',' is full, trying Server ')+n2);joinPublic(n2,o.hop+1)}else setS(tr('Phòng đã đầy.','This room is full.'));return}
    if(d.t==='s'){for(const k in d.p)if(k!==p.id)setO(k,d.p[k]);for(const k in others)if(!(k in d.p))delete others[k];applyW(d.w)}
    else if(d.t==='p'){if(d.id!==p.id){const pf=cleanPf(d.pf);if(pf)pfs[d.id]=pf}}
@@ -2631,12 +2634,12 @@ function guestTo(id,o){const p=peer=mkPeer();let ok=0;
  p.on('error',e=>{if(peer!==p)return;try{p.destroy()}catch(_){}peer=null;
   if(e.type==='peer-unavailable'&&o.pub&&++pubTry<4)setTimeout(()=>joinPublic(o.n,o.hop),400+Math.random()*800);
   else setS(e.type==='peer-unavailable'?tr('Không có phòng với mã này.','No room with that code.'):tr('Lỗi mạng: ','Network error: ')+e.type)})}
-function hostPrivate(){leave();setS(tr('Đang tạo phòng...','Creating room...'));
+function hostPrivate(){if(window.PPM&&PPM.blocked())return PPM.deny();leave();setS(tr('Đang tạo phòng...','Creating room...'));
  loadPeer().then(()=>{const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join(),p=peer=mkPeer(PID('r'+code));
   p.on('open',()=>{if(peer===p){host=true;begin(code,{cap:6})}});
   p.on('error',e=>{if(peer!==p)return;if(e.type==='unavailable-id')hostPrivate();else setS(tr('Lỗi mạng: ','Network error: ')+e.type)});
   p.on('connection',c=>{if(peer===p)hostOnConn(c)})},netErr)}
-function joinPrivate(){const code=codeI.value.trim().toUpperCase();if(code.length!==4)return setS(tr('Nhập mã phòng 4 chữ cái.','Enter the 4-letter room code.'));
+function joinPrivate(){if(window.PPM&&PPM.blocked())return PPM.deny();const code=codeI.value.trim().toUpperCase();if(code.length!==4)return setS(tr('Nhập mã phòng 4 chữ cái.','Enter the 4-letter room code.'));
  leave();setS(tr('Đang tìm phòng...','Looking for room...'));loadPeer().then(()=>guestTo(PID('r'+code),{code}),netErr)}
 setInterval(()=>{
  if(host&&room){const all={host:mine()};for(const k in others)all[k]=others[k].s;const w=weather();
@@ -2654,9 +2657,9 @@ function render(){card.textContent='';const add=(...a)=>card.append(...a);add(el
   add(userI,pr);if(reg)add(pass2I);
   add(btn(reg?tr('Tạo tài khoản','Create account'):tr('Đăng nhập','Sign in'),()=>reg?doReg(userI.value,passI.value,pass2I.value):doLogin(userI.value,passI.value),'pri'),stat,el('div','sm',tr('Tài khoản lưu trên máy này, không có chức năng quên mật khẩu.','Accounts are stored on this device; there is no password recovery.')));
   nameI.placeholder=tr('Tên khách','Guest name');if(!nameI.value)nameI.value=tr('Mèo','Cat')+(10+Math.random()*89|0);
-  add(el('h4',null,tr('Hoặc chơi nhanh','Or play quickly')),nameI,btn(tr('Chơi với tên khách','Continue as guest'),()=>setAcct({id:'g'+hash(''+Math.random()+Date.now()),n:clnS(nameI.value.trim()||'Cat',12),p:'',g:1})),btn(tr('Đóng','Close'),()=>{panel.hidden=true}));return}
+  add(el('h4',null,tr('Hoặc chơi nhanh','Or play quickly')),nameI,btn(tr('Chơi với tên khách','Continue as guest'),()=>setAcct({id:'g'+hash(''+Math.random()+Date.now()),n:(window.PPM?PPM.safe(clnS(nameI.value.trim()||'Cat',12)):clnS(nameI.value.trim()||'Cat',12)),p:'',g:1})),btn(tr('Đóng','Close'),()=>{panel.hidden=true}));return}
  const ab=el('div','prow');if(window.PPC)ab.append(PPC.avatar('me',44));else if(acct.p&&okPic(acct.p)){const im=el('img','av');im.referrerPolicy='no-referrer';im.src=acct.p;ab.append(im)}
- const nb=el('span',null,myName+(acct.g?' ('+tr('khách','guest')+')':' ✔'));ab.append(nb,btn('👤',()=>showProfile('me')),btn('🎨',()=>window.PPC&&PPC.open()),btn(tr('Đổi','Switch'),signOut));add(ab);
+ const nb=el('span',null,myName+(acct.g?' ('+tr('khách','guest')+')':' ✔'));ab.append(nb,btn('👤',()=>showProfile('me')),btn('🎨',()=>window.PPC&&PPC.open()),...(window.PPM&&PPM.owner()?[btn('🛡',()=>PPM.list())]:[]),btn(tr('Đổi','Switch'),signOut));add(ab);
  if(view==='gift'&&others[giftTo]){const o=others[giftTo];
   add(btn('← '+tr('Quay lại','Back'),()=>{view='room';giftTo=null;sig='';render()}),el('b',null,tr('Tặng cho ','Gift to ')+o.s.n),el('div',null,tr('Xu của bạn: ','Your coins: ')+coins));
   const cr=el('div','row2');[50,200,1000,5000].forEach(v=>{const b=btn(''+v,()=>{giveCoins(giftTo,v);sig='';render()});b.disabled=coins<v;cr.append(b)});add(cr);
@@ -2724,7 +2727,7 @@ window.ppDraw=function(front){
  vis.filter(o=>o.y>P.y).sort((a,b)=>a.y-b.y).forEach(body);
  vis.forEach(o=>tag(Math.round(o.x-CX),Math.round(o.y-CY),o.s.n,o.say,now,pfs[o.id]));
  tag(Math.round(P.x-CX),Math.round(P.y-CY),myName,me_.say,now,window.PPC?PPC.self():undefined)};
-window.PPO={el,tr,btn,bcast,pfs,others,setS,clnS,EM,myPf,sendPf,tpTo,acct:()=>acct,myName:()=>myName,host:()=>host,hostConn:()=>hostConn,gift:id=>{prof.hidden=true;giftTo=id;view='gift';sig='';panel.hidden=false;render()},closeProf:()=>{prof.hidden=true}};
+window.PPO={hash,setAcct,leave,conns,room:()=>room,showMsg:m=>{panel.hidden=false;sig='';render();setS(m)},el,tr,btn,bcast,pfs,others,setS,clnS,EM,myPf,sendPf,tpTo,acct:()=>acct,myName:()=>myName,host:()=>host,hostConn:()=>hostConn,gift:id=>{prof.hidden=true;giftTo=id;view='gift';sig='';panel.hidden=false;render()},closeProf:()=>{prof.hidden=true}};
 if(hashRoom)setTimeout(()=>{if(title&&panel.hidden)openPanel()},600);
 })();
 </script>
@@ -2818,6 +2821,7 @@ function profile(pc,id,p,o){if(!p)return false;pc.textContent='';const me=id==='
  rows.forEach(r=>{const d=el('div','prow');d.append(el('span',null,r[0]+' '+r[1]),typeof r[2]==='object'?r[2]:el('b',null,''+r[2]));pc.append(d)});
  if(me)pc.append(btn('🎨 '+tr('Tuỳ chỉnh','Customize'),()=>{O.closeProf();open()}));
  else if(o){const r=el('div','row2');r.append(btn('✈ '+tr('Tới đó','Go to'),()=>{O.closeProf();O.tpTo(id)}),btn('🎁 '+tr('Tặng','Gift'),()=>O.gift(id)),btn(hide[id]?'👁':'🚫',()=>{hide[id]=!hide[id];profile(pc,id,p,o)}));pc.append(r);
+  if(O.owner&&O.owner()){const r3=el('div','row2');r3.append(btn('👢 Kick',()=>O.mod(id,'kick')),btn('⛔ Ban',()=>O.mod(id,'ban')),btn('📵 '+tr('Ban máy','Ban device'),()=>O.mod(id,'dev')));pc.append(r3)}
   if(im.pi||im.bi)pc.append(el('div','sm',tr('🚫 để ẩn ảnh của người này.','🚫 hides this player’s pictures.')))}
  pc.append(btn(tr('Đóng','Close'),O.closeProf));return true}
 
@@ -2895,7 +2899,167 @@ function fx(px,py,now,pass){const g='#ffd23f',w=Math.sin(now/180)>0?1:0;
 window.PPC={claimOwner,fx,ownerOn,pf,cleanPf,profile,tag,msg,bar,avatar,self,onImg,sendMine,sendAll,clear,open};
 })();
 </script>
+<script id="pp-mod">
+/* Pond Pals 2 - Moderation add-on: owner account, kick, ban (permanent / by days), device ban, unban.
+   Commands and ban records are signed with the owner's ECDSA key (decrypted only by the owner's password),
+   so other clients can verify them but nobody else can forge them. */
+(()=>{
+const O=window.PPO,{tr,el,btn}=O,SB=window.crypto&&crypto.subtle;
+const OWN={"pub":{"kty":"EC","crv":"P-256","x":"Hu14ZLSv4Ppt3tbx7KxjsfMDVaka5oKMjEPVdEUD_sI","y":"emMMaDxY0Gti_EDL5A6LDHiiooerQd0YiJu52e9-qNU"},"s":"5RHp/Z8R+KMWhUrru86WSw==","iv":"hYfw3V0Z1XsnoZIr","ct":"pEfr5t7p3W/3auuwjbMZ6KSBJfXXSVKgYdffL/Xy+BEEc3vvCckI/yFwTxTFpzMKmZEqF4vH+zMSUnz7ZR6G4vwdbyQR1rT5fjKRVLZjcMS8Az9BuyBEzeysNoOPK57rMTgkszI9EB5CdMHpkITKQP9v1Llv13GhVN4C+mjZNY9Rt4Z5mO0oT2USQZbGeIzc+cxuNpdE2Z6PYgdLDoI7ZJ72lURbXpfObHv/tmPgi26PjmAh/NVCgLg6+ftISuSiqpXxIpJtVVuoolIprKJr1Emu1sCxiaeIELd7mv3l"};
+const OWNER_NAME='kase',OWNER_ID=O.hash('u:'+OWNER_NAME),ID_RE=/^[\w-]{6,40}$/;
+const enc=s=>new TextEncoder().encode(s),b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const clean=(v,n)=>String(v==null?'':v).replace(/[<>&"'`]/g,'').slice(0,n);
+
+/* ---------- device id (kept in localStorage + cookie) ---------- */
+function mkDid(){let d=null;try{d=localStorage.getItem('pp2-did')}catch(e){}
+ if(!d){const m=document.cookie.match(/(?:^|; )pp2did=([\w-]+)/);if(m)d=m[1]}
+ if(!d||!ID_RE.test(d))d=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+ try{localStorage.setItem('pp2-did',d)}catch(e){}try{document.cookie='pp2did='+d+';max-age=34560000;path=/;SameSite=Lax'}catch(e){}return d}
+const DID=mkDid();
+
+/* ---------- signatures ---------- */
+let pubP=null,ownerKey=null,fails=0,lock=0;
+const pubKey=()=>pubP||(pubP=SB.importKey('jwk',OWN.pub,{name:'ECDSA',namedCurve:'P-256'},false,['verify']));
+const verify=async(str,sig)=>{try{return await SB.verify({name:'ECDSA',hash:'SHA-256'},await pubKey(),ub64(sig),enc(str))}catch(e){return false}};
+const owner=()=>!!ownerKey&&(O.acct()||{}).id===OWNER_ID;
+const sign=async str=>{if(!owner())throw 0;return b64(await SB.sign({name:'ECDSA',hash:'SHA-256'},ownerKey,enc(str)))};
+const reserved=n=>String(n).trim().toLowerCase()===OWNER_NAME,safe=n=>reserved(n)?n+'_':n;
+async function ownerLogin(pass){const now=Date.now();
+ if(now<lock)return O.setS(tr('Sai quá nhiều lần, thử lại sau ','Too many attempts, try again in ')+Math.ceil((lock-now)/1000)+'s');
+ try{const k0=await SB.importKey('raw',enc(pass),'PBKDF2',false,['deriveKey']);
+  const k=await SB.deriveKey({name:'PBKDF2',salt:ub64(OWN.s),iterations:310000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+  const jwk=JSON.parse(new TextDecoder().decode(await SB.decrypt({name:'AES-GCM',iv:ub64(OWN.iv)},k,ub64(OWN.ct))));
+  ownerKey=await SB.importKey('jwk',jwk,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+  fails=0;O.setAcct({id:OWNER_ID,n:OWNER_NAME,p:'',g:0,o:1});toast('👑 '+tr('Đã đăng nhập Owner','Signed in as Owner'))
+ }catch(e){if(++fails>=5){lock=now+30000;fails=0}O.setS(tr('Sai tên đăng nhập hoặc mật khẩu.','Wrong username or password.'))}}
+
+/* ---------- ban records: {k:'a'|'d', v:id, u:until(0=forever,-1=unban), r:reason, ts, sig, n:name} ---------- */
+let bans=[];try{bans=JSON.parse(localStorage.getItem('pp2-bans')||'[]')||[]}catch(e){}
+const saveBans=()=>{try{localStorage.setItem('pp2-bans',JSON.stringify(bans))}catch(e){}};
+const recStr=r=>'B|'+r.k+'|'+r.v+'|'+r.u+'|'+r.ts+'|'+r.r;
+const okShape=r=>r&&typeof r==='object'&&(r.k==='a'||r.k==='d')&&typeof r.v==='string'&&ID_RE.test(r.v)&&Number.isFinite(r.u)&&Number.isFinite(r.ts)&&typeof r.r==='string'&&r.r.length<=100&&typeof r.sig==='string'&&r.sig.length<200;
+const latest=(k,v)=>bans.filter(r=>r.k===k&&r.v===v).sort((a,b)=>b.ts-a.ts)[0];
+const active=r=>!!r&&(r.u===0||r.u>Date.now());
+const banOf=(k,v)=>{const r=latest(k,v);return active(r)?r:null};
+async function mergeRecs(list){let ch=false;if(!SB)return false;
+ for(const r0 of list.slice(0,60)){if(!okShape(r0))continue;
+  const r={k:r0.k,v:r0.v,u:r0.u,r:r0.r,ts:r0.ts,sig:r0.sig,n:clean(r0.n,12)};
+  if(r.k==='a'&&r.v===OWNER_ID)continue;const cur=latest(r.k,r.v);if(cur&&cur.ts>=r.ts)continue;
+  if(!await verify(recStr(r),r.sig))continue;
+  bans=bans.filter(x=>!(x.k===r.k&&x.v===r.v));bans.push(r);ch=true}
+ if(ch){const now=Date.now();bans=bans.filter(x=>x.u===0||(x.u>now)||(x.u===-1&&now-x.ts<30*864e5)).slice(-200);saveBans()}return ch}
+async function signRec(k,v,u,r,n){const rec={k,v,u,r:clean(r,100),ts:Date.now(),n:clean(n,12)};rec.sig=await sign(recStr(rec));return rec}
+const when=r=>r.u?tr('đến ','until ')+new Date(r.u).toLocaleString():tr('vĩnh viễn','permanently');
+const banText=r=>(r.k==='d'?tr('Thiết bị của bạn','Your device'):tr('Tài khoản của bạn','Your account'))+tr(' đã bị cấm ',' is banned ')+when(r)+(r.r?' · '+r.r:'');
+const dur=ms=>{const tm=Math.max(1,Math.ceil(ms/6e4)),d=Math.floor(tm/1440),h=Math.floor(tm%1440/60),mi=tm%60,a=[];if(d)a.push(d+' '+tr('ngày','d'));if(h)a.push(h+' '+tr('giờ','h'));if(mi)a.push(mi+' '+tr('phút','m'));return a.join(' ')};
+const nov=el('div');nov.style.cssText='position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;background:rgba(10,5,20,.82);padding:16px';
+const nc=el('div','mpc');nc.style.cssText+=';text-align:center;border-color:#ff6b81;box-shadow:0 0 24px #ff6b8166';nov.append(nc);document.body.append(nov);
+function notice(icon,title,rows){nc.textContent='';const ic=el('div',null,icon),t=el('b',null,title);ic.style.fontSize='44px';t.style.cssText='font-size:1.3em;color:#ff6b81';nc.append(ic,t);
+ rows.forEach(([k,v])=>{if(!v)return;const r=el('div'),kk=el('div','sm',k),vv=el('div',null,v);vv.style.cssText='font-weight:700;word-break:break-word';r.append(kk,vv);nc.append(r)});
+ nc.append(btn('OK',()=>{nov.style.display='none'},'pri'));nov.style.display='flex'}
+const noReason=()=>tr('Không ghi lý do','No reason given');
+function banNotice(r){notice(r.k==='d'?'📵':'⛔',r.k==='d'?tr('Thiết bị của bạn bị cấm','Your device is banned'):tr('Tài khoản của bạn bị cấm','Your account is banned'),
+ [[tr('Thời hạn','Duration'),r.u?dur(r.u-Date.now())+' ('+tr('đến ','until ')+new Date(r.u).toLocaleString()+')':tr('Vĩnh viễn','Permanent')],[tr('Lý do','Reason'),r.r||noReason()],[tr('Bởi','By'),'Owner']])}
+const kickNotice=why=>notice('👢',tr('Bạn đã bị kick khỏi phòng','You were kicked from the room'),[[tr('Lý do','Reason'),why||noReason()],[tr('Bởi','By'),'Owner'],['',tr('Bạn có thể vào lại phòng.','You can rejoin.')]]);
+const infoNotice=t=>notice('ℹ️',tr('Thông báo','Notice'),[['',t]]);
+function blockedRec(){if(owner())return null;const a=O.acct();return (a&&banOf('a',a.id))||banOf('d',DID)}
+const blocked=()=>{const r=blockedRec();return r?banText(r):''};
+const deny=()=>{const r=blockedRec();if(r)banNotice(r)};
+
+/* ---------- host side ---------- */
+const ids={},seen=new Set();
+const kickConn=(c,info)=>{try{c.send({t:'banned',rec:info.rec||null,kick:info.kick?1:0,old:info.old?1:0,why:info.why||''})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},500)};
+function checkConn(c){const i=ids[c.peer];if(!i||!i.hi||i.acct===OWNER_ID)return;const r=banOf('a',i.acct)||banOf('d',i.did);if(r)kickConn(c,{rec:r})}
+function selfCheck(){const r=blockedRec();if(r&&O.room()){O.leave();banNotice(r)}}
+const enforceAll=()=>{for(const k in O.conns)checkConn(O.conns[k]);selfCheck()};
+function hostOpen(c){ids[c.peer]={acct:'',did:'',hi:0};try{if(bans.length)c.send({t:'bans',list:bans.slice(-40)});c.send({t:'names',list:namesOut()})}catch(e){}
+ setTimeout(()=>{if(ids[c.peer]&&!ids[c.peer].hi)kickConn(c,{old:1})},12000)}
+const hostClose=id=>{delete ids[id]};
+const whoLocal=t=>t==='host'?{a:(O.acct()||{}).id||'',d:DID}:{a:ids[t]?ids[t].acct:'',d:ids[t]?ids[t].did:''};
+function execKick(t,why){if(t==='host'){O.leave();kickNotice(why);return}
+ const c=O.conns[t];if(c&&!(ids[t]&&ids[t].acct===OWNER_ID))kickConn(c,{kick:1,why})}
+async function okCmd(d){if(!d||typeof d.sig!=='string'||!['kick','whois'].includes(d.act)||!SB)return false;
+ const t=String(d.target||'').slice(0,60);
+ if(!Number.isFinite(d.ts)||Math.abs(Date.now()-d.ts)>3e5||typeof d.nonce!=='string'||d.nonce.length>40||seen.has(d.nonce)||d.room!==O.room())return false;
+ if(!await verify('C|'+d.act+'|'+t+'|'+d.ts+'|'+d.nonce+'|'+d.room+'|'+clean(d.r,100),d.sig))return false;
+ seen.add(d.nonce);if(seen.size>500)seen.clear();return true}
+async function modCmd(c,d){
+ if(d.act==='ban'){if(await mergeRecs([d.rec])){O.bcast({t:'bans',list:[d.rec]},c.peer);enforceAll()}return}
+ if(!await okCmd(d))return;const t=String(d.target);
+ if(d.act==='kick')execKick(t,clean(d.r,100));else try{c.send({t:'who',target:t,...whoLocal(t)})}catch(e){}}
+function hostMsg(c,d){
+ if(d.t==='hi'){const i=ids[c.peer]||(ids[c.peer]={});i.hi=1;i.acct=String(d.a||'').slice(0,40);i.did=String(d.d||'').slice(0,40);
+  learnMany(d.n);checkConn(c);mergeRecs(Array.isArray(d.b)?d.b:[]).then(ch=>{if(ch)enforceAll();else checkConn(c)});return true}
+ if(d.t==='mod'){modCmd(c,d);return true}
+ return false}
+
+/* ---------- guest side ---------- */
+const pend={};
+function hello(c){try{c.send({t:'hi',a:(O.acct()||{}).id||'',d:DID,b:bans.slice(-30),n:namesOut()})}catch(e){}}
+function guestMsg(d){
+ if(d.t==='banned'){if(d.rec&&okShape(d.rec)){mergeRecs([d.rec]);O.leave();banNotice({k:d.rec.k,u:d.rec.u,r:clean(d.rec.r,100)})}
+  else if(d.kick){O.leave();kickNotice(clean(d.why,100))}
+  else{O.leave();infoNotice(tr('Hãy tải lại game để lấy phiên bản mới nhất.','Please reload the game to get the latest version.'))}
+  return true}
+ if(d.t==='names'){learnMany(d.list);return true}
+ if(d.t==='bans'){mergeRecs(Array.isArray(d.list)?d.list:[]).then(ch=>{if(ch)selfCheck()});return true}
+ if(d.t==='who'){const p=pend[d.target];if(p){delete pend[d.target];p({a:String(d.a||''),d:String(d.d||'')})}return true}
+ return false}
+
+/* ---------- owner actions ---------- */
+async function sendSigned(act,t,reason){const ts=Date.now(),nonce=Math.random().toString(36).slice(2)+ts.toString(36),room=O.room(),r=clean(reason,100),
+ sig=await sign('C|'+act+'|'+t+'|'+ts+'|'+nonce+'|'+room+'|'+r),hc=O.hostConn();if(hc&&hc.open)hc.send({t:'mod',act,target:t,ts,nonce,room,r,sig})}
+function whois(t){if(O.host())return Promise.resolve(whoLocal(t));
+ return new Promise(res=>{pend[t]=res;sendSigned('whois',t).catch(()=>{});setTimeout(()=>{if(pend[t]){delete pend[t];res(null)}},4000)})}
+async function pushRec(rec){await mergeRecs([rec]);
+ if(O.host()){O.bcast({t:'bans',list:[rec]},null);enforceAll()}else{const hc=O.hostConn();if(hc&&hc.open)hc.send({t:'mod',act:'ban',rec})}}
+async function doAct(id,act,ms,reason){const o=O.others[id];if(!o||!owner())return;const nm=o.s.n;
+ try{if(act==='kick'){if(O.host())execKick(id,clean(reason,100));else await sendSigned('kick',id,reason);return toast('👢 '+tr('Đã kick ','Kicked ')+nm)}
+  const w=await whois(id);const val=w&&(act==='ban'?w.a:w.d);
+  if(!val||!ID_RE.test(val)||val===OWNER_ID)return toast(tr('Không lấy được ID của người này.','Could not get this player’s ID.'));
+  const rec=await signRec(act==='ban'?'a':'d',val,ms>0?Date.now()+ms:0,reason,nm);await pushRec(rec);
+  toast((act==='ban'?'⛔ ':'📵 ')+tr('Đã cấm ','Banned ')+nm+' · '+when(rec))
+ }catch(e){toast(tr('Không thực hiện được.','Action failed.'))}}
+async function unban(r){try{const rec=await signRec(r.k,r.v,-1,'',r.n);await pushRec(rec);toast('✅ '+tr('Đã gỡ cấm','Unbanned'))}catch(e){}}
+
+/* ---------- dialogs ---------- */
+const dlg=el('div');dlg.style.cssText='position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(10,5,20,.65);padding:12px';
+const dc=el('div','mpc');dlg.append(dc);document.body.append(dlg);
+const closeD=()=>{dlg.style.display='none'};dlg.addEventListener('pointerdown',e=>{if(e.target===dlg)closeD()});
+const mkIn=(ph,type,max)=>{const i=el('input');i.placeholder=ph;if(type)i.type=type;if(max)i.maxLength=max;['keydown','keyup','keypress'].forEach(k=>i.addEventListener(k,e=>e.stopPropagation()));return i};
+function openDlg(id,act){const o=O.others[id];if(!o||!owner())return;dc.textContent='';
+ const T={kick:['👢 Kick',tr('Đuổi khỏi phòng (vào lại được)','Remove from the room (can rejoin)')],ban:['⛔ Ban',tr('Cấm tài khoản','Ban the account')],dev:['📵 '+tr('Ban thiết bị','Ban device'),tr('Cấm thiết bị này chơi online','Block this device from online play')]}[act];
+ dc.append(el('b',null,T[0]+' · '+o.s.n),el('div','sm',T[1]));
+ const why=mkIn(tr('Lý do (người bị phạt sẽ thấy)','Reason (the player will see it)'),'',100),fd=mkIn('d','number',4),fh=mkIn('h','number',4),fm=mkIn('m','number',5),pv=el('div','sm');
+ const nz=v=>Math.max(0,Math.floor(+v||0)),getMs=()=>Math.min(3650*864e5,nz(fd.value)*864e5+nz(fh.value)*36e5+nz(fm.value)*6e4);
+ const upd=()=>{const ms=getMs();pv.textContent=tr('Thời hạn: ','Duration: ')+(ms?dur(ms):tr('vĩnh viễn','permanent'))};
+ [fd,fh,fm].forEach(i=>{i.min=0;i.addEventListener('input',upd)});
+ if(act!=='kick'){const row=el('div','row2'),pr=el('div','row2');row.append(fd,fh,fm);
+  [['10m',0,0,10],['1h',0,1,0],['1d',1,0,0],['7d',7,0,0],['∞',0,0,0]].forEach(([lb,d,h,mi])=>pr.append(btn(lb,()=>{fd.value=d||'';fh.value=h||'';fm.value=mi||'';upd()})));
+  dc.append(el('div','sm',tr('d = ngày, h = giờ, m = phút. Để trống hết = vĩnh viễn.','d = days, h = hours, m = minutes. Leave all empty = permanent.')),row,pr,pv);upd()}
+ dc.append(why);
+ const r=el('div','row2');r.append(btn(tr('Xác nhận','Confirm'),()=>{const ms=act==='kick'?0:getMs(),rs=why.value;closeD();doAct(id,act,ms,rs)},'pri'),btn(tr('Huỷ','Cancel'),closeD));dc.append(r);dlg.style.display='flex'}
+function list(){if(!owner())return;dc.textContent='';dc.append(el('b',null,'🛡 '+tr('Danh sách cấm','Ban list')));
+ const act=bans.filter(active).sort((a,b)=>b.ts-a.ts);
+ if(!act.length)dc.append(el('div',null,tr('Chưa có ai bị cấm.','Nobody is banned.')));
+ act.forEach(r=>{const row=el('div','prow'),sp=el('span',null,(r.k==='d'?'📵 ':'⛔ ')+(r.n||r.v.slice(0,8))+' · '+when(r)+(r.r?' · '+r.r:''));row.append(sp,btn(tr('Gỡ','Unban'),()=>{unban(r).then(list)}));dc.append(row)});
+ dc.append(btn(tr('Đóng','Close'),closeD));dlg.style.display='flex'}
+
+/* ---------- known account names: best-effort "name already created" check across devices ---------- */
+let nset=new Set();try{nset=new Set(JSON.parse(localStorage.getItem('pp2-names')||'[]')||[])}catch(e){}
+const saveNames=()=>{try{localStorage.setItem('pp2-names',JSON.stringify([...nset].slice(-3000)))}catch(e){}};
+const learn=id=>{id=String(id||'');if(!/^[a-z0-9]{3,10}$/.test(id)||nset.has(id))return false;nset.add(id);return true};
+const learnMany=l=>{let ch=false;if(Array.isArray(l))for(const x of l.slice(0,400))if(learn(x))ch=true;if(ch)saveNames();return ch};
+const nid=n=>O.hash('u:'+String(n).trim().toLowerCase()),namesOut=()=>[...nset].slice(-250);
+try{const us=JSON.parse(localStorage.getItem('pp2-users')||'{}');for(const k in us)learn(O.hash('u:'+k))}catch(e){}learn(OWNER_ID);saveNames();
+const nameTaken=n=>nset.has(nid(n)),addName=n=>{if(learn(nid(n)))saveNames()};
+function taken(n){const m=tr('Tên "','The name "')+n+tr('" đã có người tạo rồi. Hãy chọn tên khác.','" has already been created. Please choose another one.');O.setS(m);notice('🚫',tr('Tên đã được sử dụng','Name already taken'),[['',m]])}
+window.PPM={nameTaken,taken,addName,learn:id=>{if(learn(id))saveNames()},reserved,safe,ownerLogin,owner,blocked,deny,hello,hostOpen,hostMsg,hostClose,guestMsg,list,_t:{bans:()=>bans,banOf,mergeRecs,signRec,DID,OWNER_ID}};
+Object.assign(O,{owner,mod:openDlg});
+setTimeout(selfCheck,1500);
+})();
+</script>
 <script id="pp-version">
-(()=>{const v=document.createElement('div');v.id='ppVer';v.textContent='v91';v.style.cssText='position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99999;font:12px ui-monospace,Menlo,monospace;color:#fff;opacity:.8;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none;display:none';document.body.append(v);const m=document.getElementById('modal');setInterval(()=>{v.style.display=(title||(m&&!m.hidden))?'block':'none'},250)})();</script>
+(()=>{const v=document.createElement('div');v.id='ppVer';v.textContent='v92';v.style.cssText='position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99999;font:12px ui-monospace,Menlo,monospace;color:#fff;opacity:.8;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none;display:none';document.body.append(v);const m=document.getElementById('modal');setInterval(()=>{v.style.display=(title||(m&&!m.hidden))?'block':'none'},250)})();</script>
 </body>
 </html>
