@@ -1043,7 +1043,7 @@ function devBody(){
  const fb=SP.map((q,i)=>card(`<b style='color:${RC[q.t]}'>${q.n}</b><span class='sm'>${L('In bag')}: ${inv[i]}</span><div class='row'>${btn('dfish:'+i+':1','+1')}${btn('dfish:'+i+':10','+10')}${btn('dfish:'+i+':100','+100')}</div>`)).join('');
  const cut=btn('dcut:1',L('Angel Realm cutscene'))+btn('dcut:2',L('Inferno cutscene'))+btn('dcut:3','End 1: Battle')+btn('dcut:4','End 2: Return')+btn('dcut:5','End 3: Dream')+btn('dcut:6','Boat Story 1')+btn('dcut:7','Boat Story 2')+btn('dcut:8','Sword Story')+btn('dcut:9','God Rod Story');
  const pb=PETS.map((q,i)=>btn('dpet:'+i,L(q.n)+' Lv5')).join('');
- return `<b>${L('Developer mode on')}</b><h3>${L('Coins')}</h3><div class='row'>${cb}</div><h3>Rebirth (${rebirth})</h3><div class='row'>${[1,10,100,1000,10000].map(n=>btn('drb:'+n,'+'+n)).join('')}</div><h3>${L('Upgrades')}</h3><div class='row'>${ub}</div><h3>${L('Weather (stackable)')}</h3><div class='row'>${wb}</div><h3>${L('Events (stackable)')}</h3><div class='row'>${eb}</div><h3>${L('Cutscenes')}</h3><div class='row'>${cut}</div><h3>${L('Boss')}</h3><div class='row'>${btn('dboss:0',(bossNext?'[x] ':'')+L('Next bite is a BOSS'),false,bossNext?'pri':'')}</div><h3>Super Boss</h3><div class='row'>${btn('dsb:0',(devSB?'[x] ':'')+'Summon super boss (next bite)',false,devSB?'pri':'')}${btn('dbait:1','+1 bait')}${btn('dbait:10','+10 bait')}${btn('dbait:100','+100 bait')}${btn('dbaits:0','+50 each rare bait')}</div><h3>${L('Cat accessories')}</h3><div class='row'>${btn('dx:4',L('Unlock all skins and hats'),false,'pri')}${btn('downer:0','👑 Owner set',false,'pri')}</div><h3>${L('Pets')}</h3><div class='row'>${btn('dpet:all',L('All pets at max level'),false,'pri')}${pb}</div><h3>${L('Rods')}</h3><div class='row'>${btn('drod:all',L('Give all rods'),false,'pri')}${rb}</div><h3>${L('Skills')}</h3><div class='row'>${btn('dskill:all:5',L('Max all skills'),false,'pri')}${sb}</div><h3>${L('Maps')}</h3><div class='row'>${btn('dmaps:0',L('Unlock all maps'))}</div><h3>Mở khóa từng map</h3><div class='row'>${MN.map((n,i)=>btn('dmap:'+i,(mapOwn[i]?'[x] ':'')+L(n),false,mapOwn[i]?'pri':'')).join('')}</div><h3>Dịch chuyển tới map</h3><div class='row'>${MN.map((n,i)=>btn('dgo:'+i,'→ '+L(n))).join('')}</div><h3>${L('Fish')}</h3><div class='row'>${btn('dfishall:10',L('+10 of every fish'),false,'pri')}</div><div class='g'>${fb}</div>`;
+ return `<b>${L('Developer mode on')}</b><h3>${L('Coins')}</h3><div class='row'>${cb}</div><h3>Rebirth (${rebirth})</h3><div class='row'>${[1,10,100,1000,10000].map(n=>btn('drb:'+n,'+'+n)).join('')}</div><h3>${L('Upgrades')}</h3><div class='row'>${ub}</div><h3>${L('Weather (stackable)')}</h3><div class='row'>${wb}</div><h3>${L('Events (stackable)')}</h3><div class='row'>${eb}</div><h3>${L('Cutscenes')}</h3><div class='row'>${cut}</div><h3>${L('Boss')}</h3><div class='row'>${btn('dboss:0',(bossNext?'[x] ':'')+L('Next bite is a BOSS'),false,bossNext?'pri':'')}</div><h3>Super Boss</h3><div class='row'>${btn('dsb:0',(devSB?'[x] ':'')+'Summon super boss (next bite)',false,devSB?'pri':'')}${btn('dbait:1','+1 bait')}${btn('dbait:10','+10 bait')}${btn('dbait:100','+100 bait')}${btn('dbaits:0','+50 each rare bait')}</div><h3>${L('Cat accessories')}</h3><div class='row'>${btn('dx:4',L('Unlock all skins and hats'),false,'pri')}${btn('downer:0','🎁 Owner/Admin set',false,'pri')}</div><h3>${L('Pets')}</h3><div class='row'>${btn('dpet:all',L('All pets at max level'),false,'pri')}${pb}</div><h3>${L('Rods')}</h3><div class='row'>${btn('drod:all',L('Give all rods'),false,'pri')}${rb}</div><h3>${L('Skills')}</h3><div class='row'>${btn('dskill:all:5',L('Max all skills'),false,'pri')}${sb}</div><h3>${L('Maps')}</h3><div class='row'>${btn('dmaps:0',L('Unlock all maps'))}</div><h3>Mở khóa từng map</h3><div class='row'>${MN.map((n,i)=>btn('dmap:'+i,(mapOwn[i]?'[x] ':'')+L(n),false,mapOwn[i]?'pri':'')).join('')}</div><h3>Dịch chuyển tới map</h3><div class='row'>${MN.map((n,i)=>btn('dgo:'+i,'→ '+L(n))).join('')}</div><h3>${L('Fish')}</h3><div class='row'>${btn('dfishall:10',L('+10 of every fish'),false,'pri')}</div><div class='g'>${fb}</div>`;
 }
 function petFx(i,l){const g=l/5,f=.2+.8*g,V=LANG==='vi',r=Math.round;
  if(i===0)return V?`Bắt cá mỗi ${(10-5*g).toFixed(1)}s - thành công ${r(60+30*g)}% - cá hiếm kém người chơi ${r(50-30*g)}%`:`Catches a fish every ${(10-5*g).toFixed(1)}s - ${r(60+30*g)}% success - ${r(50-30*g)}% fewer rare fish than you`;
@@ -2703,11 +2703,11 @@ function fishDraw(o){const s=o.s,k=s.q|0;if(k<2||!o.hb)return;
 function body(o){const s=o.s,px=Math.round(o.x-CX),py=Math.round(o.y-CY);if(px<-30||px>W+30||py<-20||py>H+40)return;
  if(s.pc!==undefined){R(o.qx-CX-4,o.qy-CY-1,8,3,'#0003');drawPet(x,s.pc,Math.round(o.qx-CX-4),Math.round(o.qy-CY-8+Math.sin(T*6)))}
  R(o.x-CX-4,o.y-CY-1,8,3,'#0003');
- const ow=window.PPC&&pfs[o.id]&&pfs[o.id].ow;if(ow)PPC.fx(px,py,performance.now(),0);
+ const ow=window.PPC&&pfs[o.id]&&pfs[o.id].ow;if(ow)PPC.fx(px,py,performance.now(),0,ow);
  const sh=hatSet,sa=accSet,sw=wing;hatSet=s.hs||[];accSet=s.ac||[];wing=s.w|0;
  try{if(wing>0){const tx=P.x,ty=P.y;P.x=o.x;P.y=o.y;drawWings();P.x=tx;P.y=ty}
   drawCatD(x,px-5,py-10,s.f&3,s.mv&&(Math.floor(o.wk)%2),pal(s.sk|0),hatSet[0]||0)}finally{hatSet=sh;accSet=sa;wing=sw}
- if(ow)PPC.fx(px,py,performance.now(),1);fishDraw(o)}
+ if(ow)PPC.fx(px,py,performance.now(),1,ow);fishDraw(o)}
 function tag(px,py,name,b,now,pf){if(window.PPC)return PPC.tag(px,py,name,b,now,pf);return tag0(px,py,name,b,now)}
 function tag0(px,py,name,b,now){
  x.save();x.textAlign='center';x.font='8px '+CVF;x.lineWidth=3;x.lineJoin='round';x.strokeStyle='#2a1a3a';x.fillStyle='#fff';
@@ -2717,7 +2717,7 @@ function tag0(px,py,name,b,now){
   R(px-w/2-1,py-34,w+2,12,'#2a1a3a');R(px-w/2,py-33,w,10,'#fff');R(px-1,py-22,3,2,'#fff');x.fillStyle='#2a1a3a';x.fillText(s,px,py-25)}
  x.restore()}
 window.ppDraw=function(front){
- if(!title&&window.PPC&&PPC.ownerOn())PPC.fx(Math.round(P.x-CX),Math.round(P.y-CY),performance.now(),front?1:0);
+ if(!title&&window.PPC&&PPC.ownerOn())PPC.fx(Math.round(P.x-CX),Math.round(P.y-CY),performance.now(),front?1:0,PPC.ownerOn());
  if(title||!room)return;const now=performance.now();
  const vis=Object.values(others).filter(o=>o.s.mp===curMap);
  if(!front){const dt=Math.min(.1,(now-lt)/1000),k=Math.min(1,dt*12);lt=now;
@@ -2737,7 +2737,7 @@ if(hashRoom)setTimeout(()=>{if(title&&panel.hidden)openPanel()},600);
    custom pfp/banner/bio, profile card. Unlock by coins, fish trade-in, quests, achievements, rebirth, stats. */
 (()=>{
 const O=window.PPO,{el,tr,btn}=O;
-const RN=[['Thường','Common','#b9b9cc'],['Khá','Uncommon','#6fdc7a'],['Hiếm','Rare','#5aa9ff'],['Sử thi','Epic','#b266ff'],['Huyền thoại','Legendary','#ffb830'],['Thần thoại','Mythic','#ff5fa8'],['Thần thánh','Divine','#ff9a3c'],['Owner','Owner','#ffd23f']];
+const RN=[['Thường','Common','#b9b9cc'],['Khá','Uncommon','#6fdc7a'],['Hiếm','Rare','#5aa9ff'],['Sử thi','Epic','#b266ff'],['Huyền thoại','Legendary','#ffb830'],['Thần thoại','Mythic','#ff5fa8'],['Thần thánh','Divine','#ff9a3c'],['Owner','Owner','#ffd23f'],['Admin','Admin','#ff4d4d']];
 const rcol=r=>RN[r][2];
 /* [vi, en, rarity, unlock]  unlock = free | coin:N | fish:TIER:N | quest:N | rb:N | catch:N | rare:N | boss:N | sp:N | ach:N | streak:N  (join with +) */
 const CAT={
@@ -2756,7 +2756,8 @@ const seasonOn=()=>{const d=new Date();return d.getMonth()===11||(d.getMonth()==
 CAT.t.push(['Quán Quân','Champion',3,'wins:1'],['Vua Giải Đấu','Tournament King',4,'wins:5'],['Huyền Thoại Giải','Contest Legend',5,'wins:20'],['Người Quen','Regular',1,'login:7'],['Chuyên Cần','Dedicated',3,'login:14'],['Khách Thân Thiết','Loyal Guest',4,'login:30'],['Ông Già Tuyết','Santa Angler',4,'xmas:1+coin:3000']);
 CAT.f.push(['Kẹo Gậy','Candy Cane',4,'xmas:1+coin:2500']);FR.push(['#ff4d4d','fg']);
 CAT.b.push(['Tuyết Rơi','Snowfall',4,'xmas:1+coin:1500']);BS.push(['#e8f6ff','#5aa9e8','#12476b','snow']);
-const DEVOK=()=>!!(window.PPM&&PPM.owner&&PPM.owner()),hidX=c=>CAT[c].findIndex(it=>it[4]==='x');
+CAT.t.push(['Admin','Admin',8,'dev','y']);CAT.f.push(['Khung Admin','Admin Frame',8,'dev','y']);FR.push(['#ff2d2d','fr2']);CAT.n.push(['Admin','Admin',8,'dev','y']);NS.push(['#ff4d4d',5]);CAT.b.push(['Admin','Admin',8,'dev','y']);BS.push(['#2a0a0a','admin','#ffd6d6','admin']);
+const DEVOK=()=>!!(window.PPM&&PPM.owner&&PPM.owner()),hidX=c=>CAT[c].findIndex(it=>it[4]==='x'),hidY=c=>CAT[c].findIndex(it=>it[4]==='y'),STAFFOK=()=>!!(window.PPM&&PPM.staff&&PPM.staff());
 const LBL={catch:['Câu {n} cá','Catch {n} fish'],rare:['{n} cá hiếm','{n} rare fish'],boss:['Hạ {n} boss','Defeat {n} bosses'],sp:['{n} loài cá','{n} species'],rb:['Tái sinh {n} lần','Rebirth x{n}'],quest:['{n} nhiệm vụ','{n} quests'],ach:['{n} thành tựu','{n} achievements'],streak:['Chuỗi hoàn hảo {n}','Perfect streak {n}'],wins:['Vô địch {n} cuộc thi','Win {n} contests'],login:['Điểm danh {n} ngày liên tiếp','{n}-day login streak'],xmas:['Chỉ bán 1/12 - 6/1','Sold Dec 1 - Jan 6']};
 const VAL={coin:()=>coins,catch:()=>S.catches,rare:()=>S.rare,boss:()=>S.boss,sp:()=>cnt.filter(v=>v>0).length,rb:()=>rebirth|0,quest:()=>st().qc,ach:()=>achDone.filter(Boolean).length,streak:()=>S.streakBest,wins:()=>st().wins|0,login:()=>st().lb|0,xmas:()=>seasonOn()?1:0};
 const L2=(c,i)=>tr(CAT[c][i][0],CAT[c][i][1]);
@@ -2784,10 +2785,10 @@ try{const _dc=dailyCheck;dailyCheck=function(){const b=dq.done.slice(),r=_dc.app
 /* ---------- profile data hooks ---------- */
 const cl=(v,n,m)=>Math.max(m||0,Math.min(n-1,v|0));
 function fav(){let b=-1,bs=-1;SP.forEach((s,i)=>{if(cnt[i]>0){const v=s.t*1e6+(s.p||0);if(v>bs){bs=v;b=i}}});return b}
-const ownerOn=()=>!!(st().own.x&&st().o);
-const self=()=>{const s=st().sel,v=(c,k)=>owned(c,s[k])?s[k]:0;return{tt:v('t','t'),fr:v('f','f'),ns:v('n','n'),bb:v('b','b'),ow:ownerOn()?1:0}};
+const ownerOn=()=>st().own.x&&st().o?1:st().own.y&&st().oa?2:0;
+const self=()=>{const s=st().sel,v=(c,k)=>owned(c,s[k])?s[k]:0;return{tt:v('t','t'),fr:v('f','f'),ns:v('n','n'),bb:v('b','b'),ow:ownerOn()}};
 const pf=()=>Object.assign(self(),{bio:st().bio,fv:fav()});
-const cleanPf=(p,r)=>Object.assign(r,{tt:cl(p.tt,CAT.t.length),fr:cl(p.fr,FR.length),ns:cl(p.ns,NS.length),bb:cl(p.bb,BS.length),bio:O.clnS(p.bio,40),fv:cl(p.fv,SP.length,-1),ow:p.ow?1:0});
+const cleanPf=(p,r)=>Object.assign(r,{tt:cl(p.tt,CAT.t.length),fr:cl(p.fr,FR.length),ns:cl(p.ns,NS.length),bb:cl(p.bb,BS.length),bio:O.clnS(p.bio,40),fv:cl(p.fv,SP.length,-1),ow:p.ow===2?2:p.ow?1:0});
 
 /* ---------- images (p2p, validated) ---------- */
 const imgs={},hide={},OKI=/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+\/=]+$/,vimg=(s,m)=>typeof s==='string'&&s.length<=m&&OKI.test(s)?s:'';
@@ -2801,7 +2802,7 @@ function procImg(file,w,h,max,cb){const rd=new FileReader();rd.onload=()=>{const
 /* ---------- DOM bits ---------- */
 const sty=el('style');sty.textContent=`
 .ppav{border:3px solid var(--fc,#8a7aa8);border-radius:50%;flex:none;background:#fff center/cover;display:flex;align-items:center;justify-content:center;font-weight:700;color:#2a1a3a;overflow:hidden}
-.fh2{animation:ppHue 2s linear infinite;box-shadow:0 0 12px 3px #ffd23f}.fg{box-shadow:0 0 8px var(--fc)}.fh{animation:ppHue 3s linear infinite;box-shadow:0 0 8px #f0f}.fo{box-shadow:0 0 12px 3px var(--fc);animation:ppPulse 1.6s ease-in-out infinite}
+.fh2{animation:ppHue 2s linear infinite;box-shadow:0 0 12px 3px #ffd23f}.fr2{animation:ppRed 1.6s ease-in-out infinite;box-shadow:0 0 12px 3px #ff2d2d}@keyframes ppRed{50%{box-shadow:0 0 22px 7px #ff2d2d}}.fg{box-shadow:0 0 8px var(--fc)}.fh{animation:ppHue 3s linear infinite;box-shadow:0 0 8px #f0f}.fo{box-shadow:0 0 12px 3px var(--fc);animation:ppPulse 1.6s ease-in-out infinite}
 .ppH{animation:ppHue 3s linear infinite}@keyframes ppHue{to{filter:hue-rotate(360deg)}}@keyframes ppPulse{50%{box-shadow:0 0 18px 6px var(--fc)}}
 .ppban{height:78px;margin:-12px -12px 0;background-size:cover!important;background-position:center!important}
 #ppK{position:fixed;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:rgba(10,5,20,.6);padding:12px}#ppK[hidden]{display:none}
@@ -2810,7 +2811,7 @@ const sty=el('style');sty.textContent=`
 .it .btn{flex:none;padding:0 8px}.pvb{padding:1px 6px;border:2px solid;font-size:.8em;display:inline-block}`;document.head.append(sty);
 function fstyle(e,fi){const f=FR[fi|0]||FR[0];e.style.setProperty('--fc',f[0]);if(f[1])e.classList.add(f[1])}
 function nstyle(e,ni){const n=NS[ni|0]||NS[0];if(ni>0)e.style.color=n[0];if(n[1]===1||n[1]===4)e.classList.add('ppH')}
-function chip(ti){const t=el('span',null,'『'+L2('t',ti)+'』'),r=CAT.t[ti][2];t.style.color=rcol(r);t.style.fontSize='.85em';if(r>=5)t.classList.add('ppH');if(r===7)t.textContent='👑 '+t.textContent;return t}
+function chip(ti){const t=el('span',null,'『'+L2('t',ti)+'』'),r=CAT.t[ti][2];t.style.color=rcol(r);t.style.fontSize='.85em';if(r>=5&&r<8)t.classList.add('ppH');if(r===7)t.textContent='👑 '+t.textContent;if(r===8)t.textContent='🛡 '+t.textContent;return t}
 function avatar(id,size){const me=id==='me',s=st(),p=me?null:O.pfs[id],im=imgs[id],a=O.acct();
  const e=el('div','ppav');e.style.width=e.style.height=size+'px';fstyle(e,me?s.sel.f:p?p.fr:0);
  const u=me?(s.pi||(a&&a.p)||''):(!hide[id]&&im&&im.pi)||(p&&p.p)||'';
@@ -2835,16 +2836,16 @@ function profile(pc,id,p,o){if(!p)return false;pc.textContent='';const me=id==='
 const hsl=(h,s,l)=>'hsl('+h+','+s+'%,'+l+'%)';
 function tag(px,py,name,b,now,p){p=p||{};const ns=NS[p.ns|0]||NS[0],tt=p.tt|0,bs=BS[p.bb|0]||BS[0],m=ns[1];
  x.save();x.textAlign='center';x.lineJoin='round';x.font='8px '+CVF;x.lineWidth=3;x.strokeStyle='#2a1a3a';
- x.strokeText(name,px,py-17);x.fillStyle=m===1?hsl(now/12%360,90,72):m===2?hsl(45,100,72+12*Math.sin(now/180)):m===3?hsl(250+45*Math.sin(now/500),90,76):m===4?hsl(45+18*Math.sin(now/150),100,62+14*Math.sin(now/120)):ns[0];x.fillText(name,px,py-17);
+ x.strokeText(name,px,py-17);x.fillStyle=m===1?hsl(now/12%360,90,72):m===2?hsl(45,100,72+12*Math.sin(now/180)):m===3?hsl(250+45*Math.sin(now/500),90,76):m===4?hsl(45+18*Math.sin(now/150),100,62+14*Math.sin(now/120)):m===5?hsl(2+8*Math.sin(now/160),100,58+12*Math.sin(now/110)):ns[0];x.fillText(name,px,py-17);
  if(m>=2){const w=x.measureText(name).width/2;for(let k=0;k<3;k++)if((now/220+k*7|0)%3===0)R(px+((Math.sin(now/410+k*3)*w)|0),py-23+((Math.cos(now/330+k*5)*3)|0),1,1,'#fff')}
  if(tt>0){const r=CAT.t[tt][2],txt=tr(CAT.t[tt][0],CAT.t[tt][1]);x.font='7px '+CVF;
-  const c=r>=6?hsl(now/(r===7?6:10)%360,95,r===7?66:72):r===5?hsl(320+25*Math.sin(now/300),90,68):rcol(r);
+  const c=r===8?hsl(358+6*Math.sin(now/200),95,58+8*Math.sin(now/140)):r>=6?hsl(now/(r===7?6:10)%360,95,r===7?66:72):r===5?hsl(320+25*Math.sin(now/300),90,68):rcol(r);
   x.strokeText(txt,px,py-25);x.fillStyle=c;x.fillText(txt,px,py-25);
   if(r>=4){const w=Math.ceil(x.measureText(txt).width/2)+4,t=(now/260|0)%2;[-w,w].forEach(d=>{R(px+d,py-31,1,3+t,c);R(px+d-1-t,py-30+t,3+2*t,1,c)})}}
  const dy=tt>0?9:0;
  if(b&&b.e!==undefined&&now-b.t<3000){x.font='11px sans-serif';x.fillStyle='#fff';x.fillText(O.EM[b.e],px,py-24-dy-Math.min(5,(now-b.t)/120|0))}
  else if(b&&b.m&&now-b.t<6000){x.font='8px '+CVF;const s=b.m.length>26?b.m.slice(0,25)+'…':b.m,w=Math.ceil(x.measureText(s).width)+6,y=py-34-dy,f=bs[3],
-  bd=bs[1]==='rainbow'?hsl(now/8%360,90,60):bs[1]==='owner'?hsl(45+20*Math.sin(now/130),100,55):f==='glow'?hsl(42,100,40+18*Math.sin(now/200)):bs[1];
+  bd=bs[1]==='rainbow'?hsl(now/8%360,90,60):bs[1]==='owner'?hsl(45+20*Math.sin(now/130),100,55):bs[1]==='admin'?hsl(2+8*Math.sin(now/130),100,45+14*Math.sin(now/150)):f==='glow'?hsl(42,100,40+18*Math.sin(now/200)):bs[1];
   R(px-w/2-1,y,w+2,12,bd);R(px-w/2,y+1,w,10,bs[0]);R(px-1,y+12,3,2,bs[0]);x.fillStyle=bs[2];x.fillText(s,px,y+9);
   const rx=px+w/2,lx=px-w/2;
   if(f==='heart'){const c='#ff5c93';R(rx-2,y-3,2,1,c);R(rx+1,y-3,2,1,c);R(rx-2,y-2,5,1,c);R(rx-1,y-1,3,1,c);R(rx,y,1,1,c)}
@@ -2853,11 +2854,12 @@ function tag(px,py,name,b,now,p){p=p||{};const ns=NS[p.ns|0]||NS[0],tt=p.tt|0,bs
   else if(f==='dot'){R(lx+2,y-2,2,2,'#5fcf80');R(lx+4,y-3,2,1,'#2f9e74')}
   else if(f==='fish'){R(lx-8,y+4,4,3,'#ff9d3b');R(lx-10,y+3,2,5,'#e07b1f');R(lx-7,y+4,1,1,'#fff')}
   else if(f==='owner'){const c='#ffd23f';R(lx-2,y-4,5,1,c);R(lx-2,y-6,1,2,c);R(lx,y-7,1,3,c);R(lx+2,y-6,1,2,c);if((now/250|0)%2){R(rx+2,y,1,3,'#fff');R(rx+1,y+1,3,1,'#fff')}}
+  else if(f==='admin'){const c='#ff4d4d';R(lx-2,y-3,2,3,c);R(lx+1,y-4,1,4,c);R(rx,y-3,2,3,c);R(rx-2,y-4,1,4,c)}
   else if(f==='rainbow'){for(let k=0;k<3;k++)R(rx+2,y+k*3,2,2,hsl((now/8+k*60)%360,90,60))}}
  x.restore()}
 function msg(d,b,id){const p=id==='me'?self():O.pfs[id];if(!p)return;const bs=p.bb?BS[p.bb]:null,ns=NS[p.ns|0];
- if(bs){d.style.background=bs[0];d.style.color=bs[2];d.style.borderColor=bs[1]==='rainbow'?'#ff7ad9':bs[1]==='owner'?'#ffd23f':bs[1]}
- b.style.color=p.ns?(ns[1]===1?'#ff7ad9':ns[1]===4?'#ffd23f':ns[0]):bs?bs[2]:'';if(p.ns&&bs&&bs[0].length===7&&parseInt(bs[0].slice(1),16)>0x808080)b.style.color=bs[2];
+ if(bs){d.style.background=bs[0];d.style.color=bs[2];d.style.borderColor=bs[1]==='rainbow'?'#ff7ad9':bs[1]==='owner'?'#ffd23f':bs[1]==='admin'?'#ff4d4d':bs[1]}
+ b.style.color=p.ns?(ns[1]===1?'#ff7ad9':ns[1]===4?'#ffd23f':ns[1]===5?'#ff6b6b':ns[0]):bs?bs[2]:'';if(p.ns&&bs&&bs[0].length===7&&parseInt(bs[0].slice(1),16)>0x808080)b.style.color=bs[2];
  if(p.tt){const t=el('span',null,'['+L2('t',p.tt)+'] ');t.style.cssText='color:'+rcol(CAT.t[p.tt][2])+';font-size:.8em;text-shadow:0 0 3px #2a1a3a';d.prepend(t)}}
 const bar=e=>[...e.children].forEach(b=>{const i=+b.dataset.i;if(i>=6)b.hidden=!owned('e',i-6)});
 
@@ -2865,28 +2867,33 @@ const bar=e=>[...e.children].forEach(b=>{const i=+b.dataset.i;if(i>=6)b.hidden=!
 const ov=el('div');ov.id='ppK';ov.hidden=true;const kc=el('div','mpc');ov.append(kc);document.body.append(ov);
 ov.addEventListener('pointerdown',e=>{if(e.target===ov)ov.hidden=true});
 let tab='t';const fin=el('input');fin.type='file';fin.accept='image/*';fin.style.display='none';document.body.append(fin);
-const TABS=()=>[['t','🏷',tr('Danh hiệu','Titles')],['f','🖼',tr('Khung','Frames')],['n','✨',tr('Tên','Name')],['b','💬',tr('Bong bóng','Bubbles')],['e','😀','Emote'],['p','👤',tr('Hồ sơ','Profile')]].concat(DEVOK()||st().own.x?[['x','👑','Owner']]:[]);
+const TABS=()=>[['t','🏷',tr('Danh hiệu','Titles')],['f','🖼',tr('Khung','Frames')],['n','✨',tr('Tên','Name')],['b','💬',tr('Bong bóng','Bubbles')],['e','😀','Emote'],['p','👤',tr('Hồ sơ','Profile')]].concat(STAFFOK()||st().own.x||st().own.y?[['x',(window.PPM&&PPM.owner&&PPM.owner())||st().own.x?'👑':'🛡',(window.PPM&&PPM.owner&&PPM.owner())||st().own.x?'Owner':'Admin']]:[]);
 function prev(c,i){const s=el('div','pv');
  if(c==='t'){s.append(chip(i))}else if(c==='f'){const a=el('div','ppav');a.style.width=a.style.height='34px';fstyle(a,i);a.textContent='A';s.append(a)}
  else if(c==='n'){const n=el('b',null,'Aa');nstyle(n,i);if(i)n.style.textShadow='0 0 3px #2a1a3a';s.append(n)}
- else if(c==='b'){const b=BS[i],v=el('span','pvb','Hi!');v.style.cssText='background:'+b[0]+';color:'+b[2]+';border-color:'+(b[1]==='rainbow'?'#ff7ad9':b[1]==='owner'?'#ffd23f':b[1]);s.append(v)}
+ else if(c==='b'){const b=BS[i],v=el('span','pvb','Hi!');v.style.cssText='background:'+b[0]+';color:'+b[2]+';border-color:'+(b[1]==='rainbow'?'#ff7ad9':b[1]==='owner'?'#ffd23f':b[1]==='admin'?'#ff4d4d':b[1]);s.append(v)}
  else s.append(el('span',null,EMX[i]));return s}
 function render(){if(ov.hidden)return;kc.textContent='';const s=st();kc.append(el('b',null,'🎨 '+tr('Tuỳ chỉnh tài khoản','Customize account')+' · 🪙 '+coins));
- if(tab==='x'&&!(DEVOK()||s.own.x))tab='t';const tb=el('div','tabs');TABS().forEach(t=>{const b=btn(t[1]+' '+t[2],()=>{tab=t[0];render()});if(tab===t[0])b.classList.add('on');tb.append(b)});kc.append(tb);
+ if(tab==='x'&&!(STAFFOK()||s.own.x||s.own.y))tab='t';const tb=el('div','tabs');TABS().forEach(t=>{const b=btn(t[1]+' '+t[2],()=>{tab=t[0];render()});if(tab===t[0])b.classList.add('on');tb.append(b)});kc.append(tb);
  if(tab==='p'){profTab();return}if(tab==='x'){ownerTab();return}
  const lst=el('div');lst.style.cssText='display:flex;flex-direction:column;gap:4px;max-height:52vh;overflow:auto';
- CAT[tab].forEach((it,i)=>{if(it[4]==='x')return;const row=el('div','it'),nf=el('div','nf'),nmE=el('span',null,L2(tab,i));nmE.style.color=rcol(it[2]);if(it[2]===6)nmE.classList.add('ppH');
+ CAT[tab].forEach((it,i)=>{if(it[4])return;const row=el('div','it'),nf=el('div','nf'),nmE=el('span',null,L2(tab,i));nmE.style.color=rcol(it[2]);if(it[2]===6)nmE.classList.add('ppH');
   nf.append(nmE,el('small',null,tr(RN[it[2]][0],RN[it[2]][1])+' · '+reqInfo(it[3]).txt));row.append(prev(tab,i),nf);
   const ow=tab==='e'?owned('e',i):owned(tab,i);let b;
   if(ow){const on=tab!=='e'&&s.sel[tab]===i;b=btn(tab==='e'?'✔':on?'✔':tr('Dùng','Use'),()=>equip(tab,i));b.disabled=tab==='e'||on}
   else{const ri=reqInfo(it[3]);b=btn(ri.coin?tr('Mua','Buy'):tr('Mở','Unlock'),()=>claim(tab,i));b.disabled=!ri.ok}
   row.append(b);lst.append(row)});kc.append(lst,btn(tr('Đóng','Close'),()=>{ov.hidden=true}))}
-function claimOwner(){if(!DEVOK())return toast(tr('Chỉ Owner nhận được bộ đồ này.','Only the Owner can claim this set.'));const s=st();['t','f','n','b'].forEach(c=>{s.own[c+hidX(c)]=1});s.own.x=1;save();beep(988,.1);beep(1319,.15,.1);beep(1760,.2,.2);toast('👑 '+tr('Đã nhận bộ đồ Owner!','Owner set claimed!'));render()}
-function ownerTab(){const s=st();
- if(!s.own.x){kc.append(el('div',null,'👑 '+tr('Bộ đồ Owner chỉ có trong chế độ dev.','The Owner set is dev-only.')),btn('👑 '+tr('Nhận bộ đồ Owner','Claim Owner set'),claimOwner));return}
- const lst=el('div');lst.style.cssText='display:flex;flex-direction:column;gap:4px';
- [['t',tr('Danh hiệu','Title')],['f',tr('Khung','Frame')],['n',tr('Tên','Name')],['b',tr('Bong bóng','Bubble')]].forEach(([c,lb])=>{const i=hidX(c),on=s.sel[c]===i,row=el('div','it'),nf=el('div','nf'),nmE=el('span',null,lb+': '+L2(c,i));nmE.style.color='#ffd23f';nmE.classList.add('ppH');nf.append(nmE);row.append(prev(c,i),nf,btn(on?tr('Bỏ','Off'):tr('Dùng','Use'),()=>equip(c,on?0:i)));lst.append(row)});
- const o=el('div','it'),of=el('div','nf'),on2=el('span',null,'👑 '+tr('Trang phục Owner (vương miện, áo choàng, hào quang)','Owner outfit (crown, cape, aura)'));on2.style.color='#ffd23f';of.append(on2);o.append(el('div','pv','👑'),of,btn(s.o?tr('Bỏ','Off'):tr('Mặc','Wear'),()=>{s.o=s.o?0:1;save();O.sendPf();render()}));lst.append(o);
+function claimOwner(){if(!STAFFOK())return toast(tr('Chỉ Owner hoặc Admin nhận được bộ đồ này.','Only the Owner or Admin can claim this set.'));const s=st();
+ if(window.PPM.owner()){['t','f','n','b'].forEach(c=>{s.own[c+hidX(c)]=1});s.own.x=1}
+ ['t','f','n','b'].forEach(c=>{s.own[c+hidY(c)]=1});s.own.y=1;save();beep(988,.1);beep(1319,.15,.1);beep(1760,.2,.2);toast('🎁 '+tr('Đã nhận bộ đồ!','Set claimed!'));render()}
+function ownerTab(){const s=st(),isO=!!(window.PPM&&PPM.owner&&PPM.owner());const lst=el('div');lst.style.cssText='display:flex;flex-direction:column;gap:4px';
+ const addSet=(kind,title,col,hue)=>{lst.append(el('b',null,title));
+  [['t',tr('Danh hiệu','Title')],['f',tr('Khung','Frame')],['n',tr('Tên','Name')],['b',tr('Bong bóng','Bubble')]].forEach(([c,lb])=>{const i=kind==='x'?hidX(c):hidY(c),on=s.sel[c]===i,row=el('div','it'),nf=el('div','nf'),nmE=el('span',null,lb+': '+L2(c,i));nmE.style.color=col;if(hue)nmE.classList.add('ppH');nf.append(nmE);row.append(prev(c,i),nf,btn(on?tr('Bỏ','Off'):tr('Dùng','Use'),()=>equip(c,on?0:i)));lst.append(row)});
+  const key=kind==='x'?'o':'oa',other=kind==='x'?'oa':'o',o=el('div','it'),of=el('div','nf'),nm=el('span',null,kind==='x'?'👑 '+tr('Trang phục Owner (vương miện, áo choàng, hào quang)','Owner outfit (crown, cape, aura)'):'🛡 '+tr('Trang phục Admin (sừng, vầng sáng, áo choàng đỏ)','Admin outfit (horns, halo, red cape)'));nm.style.color=col;of.append(nm);
+  o.append(el('div','pv',kind==='x'?'👑':'🛡'),of,btn(s[key]?tr('Bỏ','Off'):tr('Mặc','Wear'),()=>{s[key]=s[key]?0:1;if(s[key])s[other]=0;save();O.sendPf();render()}));lst.append(o)};
+ if(s.own.x)addSet('x','👑 Owner','#ffd23f',true);if(s.own.y)addSet('y','🛡 Admin','#ff4d4d',false);
+ if(STAFFOK()&&(!s.own.y||(isO&&!s.own.x)))lst.append(btn('🎁 '+tr('Nhận bộ đồ','Claim set'),claimOwner));
+ if(!s.own.x&&!s.own.y&&!STAFFOK())lst.append(el('div',null,tr('Bộ đồ này chỉ dành cho Owner và Admin.','These sets are for the Owner and Admins only.')));
  kc.append(lst,btn(tr('Đóng','Close'),()=>{ov.hidden=true}))}
 function profTab(){const s=st();
  const pv=el('div','prow');pv.append(avatar('me',56),el('span',null,tr('Ảnh đại diện (64×64)','Profile picture (64×64)')));kc.append(pv);
@@ -2897,7 +2904,12 @@ function profTab(){const s=st();
  const bio=el('input');bio.maxLength=40;bio.value=s.bio;bio.placeholder=tr('Giới thiệu ngắn (40 ký tự)','Short bio (40 chars)');['keydown','keyup','keypress'].forEach(k=>bio.addEventListener(k,e=>e.stopPropagation()));
  bio.onchange=()=>{s.bio=O.clnS(bio.value,40);save();O.sendPf()};kc.append(bio,el('div','sm',tr('Ảnh được nén nhỏ và gửi trực tiếp cho người cùng phòng. Hãy dùng ảnh phù hợp mọi lứa tuổi.','Pictures are shrunk and sent peer-to-peer to people in your room. Keep them family-friendly.')),btn(tr('Đóng','Close'),()=>{ov.hidden=true}))}
 function open(){ov.hidden=false;render()}
-function fx(px,py,now,pass){const g='#ffd23f',w=Math.sin(now/180)>0?1:0;
+function fxA(px,py,now,pass){const r='#ff2d2d',d='#8b0000',w=Math.sin(now/180)>0?1:0;
+ if(pass===0){R(px-6,py-7,12,9,d);R(px-7,py-5,2,8+w,'#5c0000');R(px+5,py-5,2,9-w,'#5c0000');R(px-6,py+2,12,1,r);R(px-7,py+3+w,2,1,r);R(px+5,py+4-w,2,1,r);
+  for(let k=0;k<8;k++){const a=now/450+k*.785;R(px+Math.round(Math.cos(a)*10),py-6+Math.round(Math.sin(a)*8),1,1,hsl(2+((now/40+k*20)%25),100,58))}}
+ else{R(px-5,py-14,2,3,r);R(px-6,py-16,1,2,r);R(px+3,py-14,2,3,r);R(px+5,py-16,1,2,r);R(px-4,py-16,8,1,r);R(px-3,py-17,6,1,'#ff9a9a');
+  if((now/250|0)%2){R(px-9,py-12,1,3,'#ffb3b3');R(px-10,py-11,3,1,'#ffb3b3')}else{R(px+8,py-8,1,3,'#ffb3b3');R(px+7,py-7,3,1,'#ffb3b3')}}}
+function fx(px,py,now,pass,type){if(type===2)return fxA(px,py,now,pass);const g='#ffd23f',w=Math.sin(now/180)>0?1:0;
  if(pass===0){R(px-6,py-7,12,9,'#6a1b9a');R(px-7,py-5,2,8+w,'#4a148c');R(px+5,py-5,2,9-w,'#4a148c');R(px-6,py+2,12,1,g);R(px-7,py+3+w,2,1,g);R(px+5,py+4-w,2,1,g);
   for(let k=0;k<8;k++){const a=now/500+k*.785;R(px+Math.round(Math.cos(a)*10),py-6+Math.round(Math.sin(a)*8),1,1,hsl((now/8+k*45)%360,95,70))}}
  else{R(px-4,py-13,8,2,g);R(px-4,py-15,2,2,g);R(px-1,py-16,2,3,g);R(px+2,py-15,2,2,g);R(px-1,py-12,2,1,'#ff4f6b');R(px-3,py-12,1,1,'#4aa8e8');R(px+2,py-12,1,1,'#4aa8e8');
@@ -2930,14 +2942,23 @@ const verify=async(str,sig,role)=>{try{return await SB.verify({name:'ECDSA',hash
 const owner=()=>!!keys.o&&(O.acct()||{}).id===OWNER_ID,admin=()=>!!keys.a&&(O.acct()||{}).id===ADMIN_ID,staff=()=>owner()||admin(),myRole=()=>owner()?'o':admin()?'a':'';
 const sign=async str=>{const r=myRole();if(!r)throw 0;return b64(await SB.sign({name:'ECDSA',hash:'SHA-256'},keys[r],enc(str)))};
 const LOW=n=>String(n).trim().toLowerCase(),reserved=n=>LOW(n)===OWNER_NAME||LOW(n)===ADMIN_NAME,safe=n=>reserved(n)?n+'_':n;
-async function ownerLogin(pass,name){const now=Date.now(),role=LOW(name)===ADMIN_NAME?'a':'o',B=role==='a'?ADM:OWN;
+async function ownerLogin(pass,name){const now=Date.now(),role=LOW(name)===ADMIN_NAME?'a':'o',B=role==='a'?ADM:OWN,alg={name:'ECDSA',namedCurve:'P-256'};
+ if(!SB)return O.setS(tr('Trình duyệt đang chặn mã hoá. Hãy mở game bằng địa chỉ https.','Encryption is blocked. Open the game over https.'));
  if(now<lock)return O.setS(tr('Sai quá nhiều lần, thử lại sau ','Too many attempts, try again in ')+Math.ceil((lock-now)/1000)+'s');
- try{const k0=await SB.importKey('raw',enc(pass),'PBKDF2',false,['deriveKey']);
-  const k=await SB.deriveKey({name:'PBKDF2',salt:ub64(B.s),iterations:310000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
-  const jwk=JSON.parse(new TextDecoder().decode(await SB.decrypt({name:'AES-GCM',iv:ub64(B.iv)},k,ub64(B.ct))));
-  keys[role]=await SB.importKey('jwk',jwk,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
-  fails=0;O.setAcct({id:role==='a'?ADMIN_ID:OWNER_ID,n:role==='a'?ADMIN_NAME:OWNER_NAME,p:'',g:0,o:1});toast(role==='a'?'🛡 '+tr('Đã đăng nhập Admin','Signed in as Admin'):'👑 '+tr('Đã đăng nhập Owner','Signed in as Owner'))
- }catch(e){if(++fails>=5){lock=now+30000;fails=0}O.setS(tr('Sai tên đăng nhập hoặc mật khẩu.','Wrong username or password.'))}}
+ O.setS(tr('Đang xác thực...','Verifying...'));
+ let jwk=null,stage='derive';
+ try{
+  /* tolerate keyboard quirks: trailing space, auto-capitalised or lower-cased first letter */
+  const cands=[...new Set([pass,pass.trim(),pass.charAt(0).toLowerCase()+pass.slice(1),pass.charAt(0).toUpperCase()+pass.slice(1)])].filter(Boolean);
+  for(const c of cands){const k0=await SB.importKey('raw',enc(c),'PBKDF2',false,['deriveKey']);
+   const k=await SB.deriveKey({name:'PBKDF2',salt:ub64(B.s),iterations:310000,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+   try{jwk=JSON.parse(new TextDecoder().decode(await SB.decrypt({name:'AES-GCM',iv:ub64(B.iv)},k,ub64(B.ct))));break}catch(e){}}
+  if(!jwk){if(++fails>=5){lock=Date.now()+30000;fails=0}return O.setS(tr('Sai tên đăng nhập hoặc mật khẩu.','Wrong username or password.'))}
+  stage='key';
+  try{keys[role]=await SB.importKey('jwk',jwk,alg,false,['sign'])}catch(e){keys[role]=await SB.importKey('jwk',{kty:jwk.kty,crv:jwk.crv,x:jwk.x,y:jwk.y,d:jwk.d},alg,false,['sign'])}
+  fails=0;O.setAcct({id:role==='a'?ADMIN_ID:OWNER_ID,n:role==='a'?ADMIN_NAME:OWNER_NAME,p:'',g:0,o:1});O.setS('');
+  toast(role==='a'?'🛡 '+tr('Đã đăng nhập Admin','Signed in as Admin'):'👑 '+tr('Đã đăng nhập Owner','Signed in as Owner'))
+ }catch(e){O.setS(tr('Lỗi đăng nhập (','Login error (')+stage+'): '+((e&&e.name)||e))}}
 
 /* ---------- ban records: {k:'a'|'d', v:id, u:until(0=forever,-1=unban), r:reason, ts, sig, n:name} ---------- */
 let bans=[];try{bans=JSON.parse(localStorage.getItem('pp2-bans')||'[]')||[]}catch(e){}
@@ -3336,6 +3357,6 @@ window.PPL={open,hostMsg,guestMsg,onHello,pushNow,_t:{merge,db:()=>db,mine,sane,
 <script id="pp-admin-hook">
 {const _db=devBody;devBody=function(){const h=_db();if(!devOn||!(window.PPM&&PPM.staff()))return h;const ex=`<div class='row'>${btn('padm:0','🌐 Multiplayer Admin',false,'pri')}</div>`;return h.includes('</b><h3>')?h.replace('</b><h3>','</b>'+ex+'<h3>'):ex+h}}</script>
 <script id="pp-version">
-(()=>{const v=document.createElement('div');v.id='ppVer';v.textContent='v95';v.style.cssText='position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99999;font:12px ui-monospace,Menlo,monospace;color:#fff;opacity:.8;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none;display:none';document.body.append(v);const m=document.getElementById('modal');setInterval(()=>{v.style.display=(title||(m&&!m.hidden))?'block':'none'},250)})();</script>
+(()=>{const v=document.createElement('div');v.id='ppVer';v.textContent='v96';v.style.cssText='position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99999;font:12px ui-monospace,Menlo,monospace;color:#fff;opacity:.8;text-shadow:0 1px 2px #000,0 0 4px #000;pointer-events:none;display:none';document.body.append(v);const m=document.getElementById('modal');setInterval(()=>{v.style.display=(title||(m&&!m.hidden))?'block':'none'},250)})();</script>
 </body>
 </html>
